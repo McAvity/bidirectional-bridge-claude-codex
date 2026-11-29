@@ -55,3 +55,14 @@ affected worktree, authenticate the read-only observer if requested, and inspect
 final result. Do not stop unrelated daemon conversations or bypass active target use.
 No merge, push, tag, public release, marketplace refresh or project apply performed.
 Workflow remains 1.1.6; published bridge pin remains 0.8.3.
+
+## Follow-up: live runtime version
+
+The user requested an inspectable version in `bridge_server_info`. The native
+launcher now passes startup package version, installed runtime id and manifest
+source commit to the MCP server. Tool and initialize handshake versions agree;
+project pin changes cannot change an already-running connection's report. Source
+checkouts report null installation id/commit. Existing caller/delegation fields stay.
+Build and 35 focused tests passed (33 tool/native launcher + 2 source identity).
+No project runtime selection changed; the earlier local trial still uses fa09535.
+Manager automatic-resume/status refinement remains a separate proposed change.

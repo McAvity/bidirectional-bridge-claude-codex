@@ -11,6 +11,8 @@ explicitly.
 
 ## Unreleased
 
+- Expose loaded bridge version, runtime id and source commit through `bridge_server_info`; native MCP handshake uses the same package version.
+
 - Linux upgrade observation attributes shared Codex writers to live workspaces using
   peer-verified read-only RPC, including after privileged procfs inspection. Unrelated
   conversations no longer block; target clients/state holders and unknown data still do.

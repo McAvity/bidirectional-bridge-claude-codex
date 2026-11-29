@@ -20,6 +20,8 @@ import { afterAll, describe, expect, it } from "vitest";
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, "..", "..", "..");
 const launcher = join(repoRoot, "scripts", "native-bridge-mcp.mjs");
+const runningVersion = JSON.parse(readFileSync(join(repoRoot, "package.json"), "utf8")).version;
+const sourceInfo = { version: runningVersion, runtime_id: null, source_commit: null };
 
 interface JsonRpcMessage {
   readonly jsonrpc?: string;
@@ -38,6 +40,7 @@ class NativeHarness {
   private buffer = "";
   readonly stdoutLines: string[] = [];
   readonly stderr: string[] = [];
+  initializedVersion?: string;
   readonly exited: Promise<number | null>;
 
   constructor(
@@ -125,6 +128,7 @@ class NativeHarness {
       clientInfo: { name: "native-launcher-test", version: "1.0.0" },
     });
     expect(response.error).toBeUndefined();
+    this.initializedVersion = (response.result as {serverInfo: {version: string}}).serverInfo.version;
     this.notify("notifications/initialized");
   }
 
@@ -499,7 +503,15 @@ describe("native project MCP launcher", () => {
       expect((await harness.callTool("bridge_server_info")).data).toEqual({
         caller: "codex",
         delegation: "allow",
+        ...sourceInfo,
       });
+      expect(harness.initializedVersion).toBe(runningVersion);
+      // A new project selection does not change the process already serving this connection.
+      mkdirSync(join(externalWorkspace, ".bridge-project"));
+      writeFileSync(join(externalWorkspace, ".bridge-project", "bridge.json"), JSON.stringify({
+        pinned: { runtime_id: "99.0.0-new-selection", commit: "f".repeat(40) },
+      }));
+      expect((await harness.callTool("bridge_server_info")).data).toMatchObject(sourceInfo);
       // Startup and reads claim nothing and write nothing (contract 4.2/4.3).
       expect(existsSync(join(externalWorkspace, ".bridge", "bridge.db"))).toBe(false);
       const status = await harness.callTool("bridge_manager_status");
@@ -560,11 +572,11 @@ describe("native project MCP launcher", () => {
       await claude.initialize();
       await codexDenied.initialize();
       expect((await codex.callTool("bridge_server_info")).data)
-        .toEqual({ caller: "codex", delegation: "allow" });
+        .toEqual({ caller: "codex", delegation: "allow", ...sourceInfo });
       expect((await claude.callTool("bridge_server_info")).data)
-        .toEqual({ caller: "claude", delegation: "deny" });
+        .toEqual({ caller: "claude", delegation: "deny", ...sourceInfo });
       expect((await codexDenied.callTool("bridge_server_info")).data)
-        .toEqual({ caller: "codex", delegation: "deny" });
+        .toEqual({ caller: "codex", delegation: "deny", ...sourceInfo });
 
       const root = await codex.callTool(
         "bridge_create_task",

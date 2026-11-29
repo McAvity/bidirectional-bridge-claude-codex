@@ -14,6 +14,21 @@ bridge as **artifacts**, not chat transcripts. Progress is published as **status
 and finished work as a structured **deliverable**. Every state change is appended to an
 immutable **event log** an external supervisor can tail.
 
+## Running server identity
+
+`bridge_server_info` is read-only and returns `caller`, `delegation`, `version`,
+`runtime_id` and `source_commit`. The native launcher captures these from its own
+package and installation manifest at process startup. `version` also appears in
+MCP `initialize.serverInfo.version`. Changing the project's selected runtime does
+not change an existing process's response. A source checkout has no installation
+manifest, so `runtime_id` and `source_commit` are null; no commit is guessed from
+Git HEAD. Embedders can supply their server version and installation identity.
+
+These fields identify the loaded bridge, not the database schema, host CLI version,
+or feature workflow version. Workflow selection remains per feature; inspect its
+workflow binding with the workflow tools. Older bridge versions may omit the fields;
+do not substitute a project pin as proof of what that connection loaded.
+
 ## Task lifecycle
 
 ```

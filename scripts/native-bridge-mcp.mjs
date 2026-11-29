@@ -111,7 +111,7 @@ function redactedClaudeLog(line) {
 }
 
 /**
- * Source identity of the running code for the diagnostics log: the package version always, and
+ * Source identity of the running code for diagnostics and MCP: the package version always, and
  * the installed runtime id when this process runs from an installed runtime. A development
  * checkout has no manifest, and the id is then reported as unknown (null) rather than guessed.
  */
@@ -128,6 +128,7 @@ export function readSourceIdentity(root = nativeBridgeRepositoryRoot) {
   return {
     packageVersion: typeof pkg?.version === "string" ? pkg.version : "unknown",
     runtimeId: typeof manifest?.runtime_id === "string" ? manifest.runtime_id : null,
+    sourceCommit: typeof manifest?.source?.commit === "string" ? manifest.source.commit : null,
   };
 }
 
@@ -247,6 +248,9 @@ export async function runNativeBridge(args) {
     delegationPolicy: args.delegation,
     adapters,
     serverName: "bridge-native-project",
+    serverVersion: source.packageVersion,
+    runtimeId: source.runtimeId,
+    sourceCommit: source.sourceCommit,
     instanceId,
     logger,
     onWarning: (message, details) => {

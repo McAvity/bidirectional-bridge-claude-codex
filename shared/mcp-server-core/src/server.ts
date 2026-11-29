@@ -76,6 +76,9 @@ export interface BridgeServerOptions {
   readonly extraTools?: readonly ToolDefinition[];
   readonly serverName?: string;
   readonly serverVersion?: string;
+  /** Identity of the loaded runtime, captured at startup; never the workspace pin. */
+  readonly runtimeId?: string | null;
+  readonly sourceCommit?: string | null;
   readonly instructions?: string;
   /**
    * Diagnostics sink. Defaults to stderr because stdout IS the MCP transport — anything
@@ -146,6 +149,11 @@ export class BridgeMcpServer {
       orchestrator: this.orchestrator,
       defaultAgent: options.agent ?? "bridge",
       delegationPolicy: options.delegationPolicy ?? "allow",
+      serverInfo: Object.freeze({
+        version: options.serverVersion ?? "0.1.0",
+        runtime_id: options.runtimeId ?? null,
+        source_commit: options.sourceCommit ?? null,
+      }),
       ...(options.beforeFirstMutation ? { beforeFirstMutation: options.beforeFirstMutation } : {}),
       ...(this.identity ? { identity: this.identity } : {}),
       ...(options.logger ? { logger: options.logger } : {}),

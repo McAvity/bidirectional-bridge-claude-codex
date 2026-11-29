@@ -99,6 +99,8 @@ export interface ToolContext {
   readonly defaultAgent: AgentId;
   /** Generic server-side delegation policy selected when the process starts. */
   readonly delegationPolicy: DelegationPolicy;
+  /** Loaded server identity, captured by the composition root at startup. */
+  readonly serverInfo?: Readonly<{ version: string; runtime_id: string | null; source_commit: string | null }>;
   /**
    * Worktree/manager identity runtime. Present only when the server was constructed with a
    * canonical workspace (the product composition root); absent for embedders and unit tests,
@@ -546,11 +548,15 @@ export const TOOLS: readonly ToolDefinition[] = [
     title: "Inspect the bound bridge session",
     description:
       "Return the caller identity and delegation policy bound when this MCP server process " +
-      "started. These values cannot be changed by tool arguments.",
+      "started, plus version, installed runtime id and source commit of the loaded server. " +
+      "Unknown installation identity is null. These values do not follow changes to the project pin.",
     inputShape: {},
     handler: (_args, ctx) => ({
       caller: ctx.defaultAgent,
       delegation: ctx.delegationPolicy,
+      version: ctx.serverInfo?.version ?? null,
+      runtime_id: ctx.serverInfo?.runtime_id ?? null,
+      source_commit: ctx.serverInfo?.source_commit ?? null,
     }),
   },
   {

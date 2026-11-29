@@ -158,7 +158,7 @@ describe("MCP tool surface", () => {
 
   it("binds caller identity at server startup and rejects contradictory agent arguments", async () => {
     const session = await call("bridge_server_info");
-    expect(session.data).toEqual({ caller: "claude", delegation: "allow" });
+    expect(session.data).toEqual({ caller: "claude", delegation: "allow", version: null, runtime_id: null, source_commit: null });
 
     const omitted = await call("bridge_create_task", { spec: spec() });
     expect(cp.tasks.get(omitted.data.task_id).created_by).toBe("claude");

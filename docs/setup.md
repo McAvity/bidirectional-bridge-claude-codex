@@ -42,10 +42,13 @@ verifies selection and runs doctor. A timeout never starts project apply. Linux'
 existing read-only sudo observation fallback remains available. No client, daemon
 or conversation is stopped automatically.
 
-On macOS, other projects using the shared Codex daemon may remain open. Closing the
+On Linux and macOS, other projects using the shared Codex daemon may remain open. Closing the
 target client can be followed by Codex's unload delay (observed default 60 seconds).
 A successful standalone doctor still needs live `bridge_server_info` and
 `bridge_manager_status` verification after resuming the original conversation.
+With bridge 0.8.4+, compare the live `version`, `runtime_id` and `source_commit`
+returned by `bridge_server_info` against the selected target. A standalone probe
+or the project pin alone does not establish which runtime the client loaded.
 
 ## 1. Install a pinned runtime
 
