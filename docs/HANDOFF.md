@@ -6,8 +6,10 @@
 `fix/linux-shared-writer-upgrade`, candidate bridge 0.8.4; not published. Linux
 resolves shared Codex writers using peer-verified live metadata, without root RPC
 or stopping unrelated clients. Wait deadline preserves the actual blocking reason.
-Full validation and a local project trial are next; existing runtime and project pins
-remain unchanged. Workflow 1.1.6 and public distribution pin remain unchanged.
+Full clean-clone validation passed (804 JS PASS / 2 skips; Python 378 OK / 9 skips;
+pilot 131 OK / 2 skips). Immutable candidate `0.8.4-fa09535acf63` is installed.
+Live reader confirmed unrelated conversations; the terminal sudo/apply trial is next.
+Existing project selections remain unchanged. Workflow 1.1.6 and public distribution pin remain unchanged.
 
 ## Workflow 1.1.6 — hcom recovery published — 2026-11-14
 

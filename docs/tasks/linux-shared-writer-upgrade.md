@@ -1,6 +1,6 @@
 # Linux shared-writer upgrade correction
 
-Status: implementing, 2026-11-29; branch fix/linux-shared-writer-upgrade.
+Status: implemented and locally validated; user terminal trial pending, 2026-11-29; branch fix/linux-shared-writer-upgrade.
 User authorized the correction and preparation for a local project trial, not publication.
 
 - LSW-01 P2: Linux rejects every foreign-cwd shared Codex writer, including unrelated
@@ -30,3 +30,28 @@ projects may stay open. Existing helpers still refuse missing/changed live metad
 Focused validation: 70 JS PASS / 1 existing skip; writer-reader 21 Python tests
 and privileged observer 14 tests PASS. Build, generated packages and documentation
 links pass. Full clean-checkout validation and local immutable candidate trial pending.
+
+## Final checkpoint
+
+Implementation/source: `fa09535acf6376cb7280e62c946dfd2426d3b684`.
+Immutable local candidate installed as `0.8.4-fa09535acf63`; no project selected it.
+A fresh clone in an isolated unprivileged Linux container passed:
+- npm ci --ignore-scripts and build;
+- 804 JavaScript tests PASS, 2 skips;
+- Python: 378 cases OK, 9 skips (including unavailable real CLI paths);
+- pilot tooling: 131 cases OK, 2 skips;
+- generated packages and documentation links.
+Focused host tests: 70 JS PASS / 1 skip, 21 reader and 14 observer Python cases OK.
+The real shared daemon's 44 writer descriptors resolved as unrelated to the target,
+using the production peer-verified reader. Native process visibility still has gaps;
+this is retained as ACTIVE_USE_UNKNOWN and reaches the existing sudo fallback.
+The full real-host privileged path is not claimed passed: sudo needs authentication
+in the user's terminal. No model requests were made.
+
+Installed updater dry-run selected the candidate as target, preserved the existing
+project selection and refused solely on restricted native process inspection.
+Next: run that installed candidate's upgrade-local.mjs with --yes --wait 180 for the
+affected worktree, authenticate the read-only observer if requested, and inspect its
+final result. Do not stop unrelated daemon conversations or bypass active target use.
+No merge, push, tag, public release, marketplace refresh or project apply performed.
+Workflow remains 1.1.6; published bridge pin remains 0.8.3.
