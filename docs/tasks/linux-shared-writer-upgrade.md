@@ -1,6 +1,6 @@
 # Linux shared-writer upgrade correction
 
-Status: implemented and locally validated; user terminal trial pending, 2026-11-29; branch fix/linux-shared-writer-upgrade.
+Status: correction trial passed; included in published Bridge 0.8.4, 2026-11-29; branch fix/linux-shared-writer-upgrade.
 User authorized the correction and preparation for a local project trial, not publication.
 
 - LSW-01 P2: Linux rejects every foreign-cwd shared Codex writer, including unrelated
@@ -66,3 +66,11 @@ checkouts report null installation id/commit. Existing caller/delegation fields 
 Build and 35 focused tests passed (33 tool/native launcher + 2 source identity).
 No project runtime selection changed; the earlier local trial still uses fa09535.
 Manager automatic-resume/status refinement remains a separate proposed change.
+
+## Follow-up publication
+
+The user confirmed successful apply/standalone doctor for fa09535 and working live
+read tools. Final source 3bc60b1 adds loaded identity, reconnect status and agent
+verification instructions. Bridge 0.8.4 is published; see
+[final release checkpoint](bridge-0.8.4-release.md). The still-active project connection
+was not changed; final-runtime adoption/live verification remain the next user step.

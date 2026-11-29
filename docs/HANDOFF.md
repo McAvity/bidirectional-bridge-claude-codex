@@ -1,12 +1,17 @@
 # Current handoff
 
-## Bridge 0.8.4 — release in progress
+## Bridge 0.8.4 — published — 2026-11-29
 
-[Release checkpoint](tasks/bridge-0.8.4-release.md). Authorized public release combines
-Linux shared-writer correction, live runtime identity and agent post-upgrade checks.
-Status distinguishes clean adoption from explicit same-thread resume; no automatic
-foreign takeover or task creation. Final source pin/CI/publication pending. Earlier
-local candidate trial succeeded; active project selections are unchanged by this work.
+[Release checkpoint and adoption](tasks/bridge-0.8.4-release.md).
+Source `3bc60b1`, runtime `0.8.4-3bc60b1be8bc`, distribution/tag `a7a1bee`.
+Public experimental release and immutable tag published; feature-workflow advanced.
+Exact-SHA CI 46255134933 SUCCESS: JS 808 PASS / 2 skips, Python 378 OK / 6 skips,
+pilot 131 OK / 2 skips, protected observer 21 PASS; build/packages/docs PASS.
+Installed-source MCP version/commit and read-only behavior verified without models.
+Codex bridge plugin refreshed to 0.8.4; workflow remains 1.1.6. Active project pins
+remain unchanged. Affected project still uses the earlier local candidate until its
+connection is released and the final updater runs; same-session agent verification
+is then handled by bridge-upgrade §4, without takeover or a test task.
 
 ## Linux shared-writer upgrade — local candidate
 
