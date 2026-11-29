@@ -1,9 +1,9 @@
 {
   "format": "claude-codex-bridge.release/v1",
-  "package_version": "0.8.3",
+  "package_version": "0.8.4",
   "pinned": {
-    "commit": "91ae998c8891b4f0ee8f19e8ea33d03184212007",
-    "describe": "0.8.3: cancel features after verified local coordinator work"
+    "commit": "3bc60b1be8bcbe747df2099514e4eb4c2c3b4a19",
+    "describe": "0.8.4: Linux shared Codex upgrades and live client verification"
   },
   "repository": "https://github.com/McAvity/bidirectional-bridge-claude-codex.git",
   "notes": [

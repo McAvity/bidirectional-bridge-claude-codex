@@ -28,3 +28,6 @@ These are instruction review, not claims of real-model behavioral testing.
 Next: pin source, verify clean distribution, push candidate for CI, publish immutable
 bridge-v0.8.4 tag/release after CI, advance feature-workflow, prepare affected-project
 upgrade command and verify live connection from its own agent after reconnect.
+
+Final source: `3bc60b1be8bcbe747df2099514e4eb4c2c3b4a19`; runtime `0.8.4-3bc60b1be8bc`.
+Final focused updater/status/wait tests: 59 PASS; skill validation, build/packages/docs PASS.

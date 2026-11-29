@@ -7,7 +7,7 @@
     ".claude/skills/using-bridge",
     "scripts/plugin-packages/skills/bridge-upgrade"
   ],
-  "source_digest": "5561b9b9f2f00ca546915da61a5f8d75cdfb3a02b47ebbddf6d4ed5226bc34a9",
+  "source_digest": "31f9719cc61473e0f606bac8d27ee2ff37041fcf5a5edf17eb0adbf6b9b6e1a7",
   "files": [
     {
       "path": ".claude-plugin/plugin.json",
@@ -59,7 +59,7 @@
     },
     {
       "path": "scripts/plugin-packages/release.json",
-      "sha256": "97e29b1042a39e075290844e466f76a85bba56a5e7401a7e52599a2368b247e4"
+      "sha256": "0bcdc2049757d10357e2ee24e44ded27749412e5ac4669d50ab52954a3062608"
     },
     {
       "path": "scripts/setup/codex-writer-workspaces.py",
