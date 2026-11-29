@@ -288,6 +288,45 @@ describe("identity protocol: database exclusivity and recovery", () => {
 });
 
 describe("identity protocol: instances and takeover through the tool surface", () => {
+  it("reports clean restart readiness without claiming an instance during reads", async () => {
+    const { a } = worktrees();
+    const first = server(a);
+    await call(first, "bridge_create_task", { spec }, meta("T1"));
+    expect((await call(first, "bridge_manager_status", {}, meta("T1"))).data.manager)
+      .toMatchObject({ connection_state: "active", is_calling_thread: true, resume_hint: null });
+    await first.close();
+    const fresh = server(a);
+    for (let n = 0; n < 2; n++) {
+      expect((await call(fresh, "bridge_manager_status", {}, meta("T1"))).data.manager)
+        .toMatchObject({ connection_state: "ready_to_adopt", active_instance: false,
+          is_calling_instance: false, is_calling_thread: true, resume_hint: null });
+    }
+    await call(fresh, "bridge_create_task", { spec }, meta("T1"));
+    expect((await call(fresh, "bridge_manager_status", {}, meta("T1"))).data.manager)
+      .toMatchObject({ connection_state: "active", is_calling_instance: true });
+  });
+
+  it("distinguishes explicit resume, foreign callers and missing native context without state changes", async () => {
+    const { a } = worktrees();
+    const first = server(a);
+    await call(first, "bridge_create_task", { spec }, meta("T1"));
+    const fresh = server(a);
+    const before = first.cp.store.getManagerBinding!();
+    expect((await call(fresh, "bridge_manager_status", {}, meta("T1"))).data.manager)
+      .toMatchObject({ connection_state: "resume_required", is_calling_thread: true,
+        resume_hint: expect.stringContaining("bridge_manager_resume_instance") });
+    expect((await call(fresh, "bridge_manager_status", {}, meta("T2"))).data.manager)
+      .toMatchObject({ connection_state: "foreign_thread", is_calling_thread: false, resume_hint: null });
+    expect((await call(fresh, "bridge_manager_status")).data.manager)
+      .toMatchObject({ connection_state: "native_context_unavailable", is_calling_thread: null, resume_hint: null });
+    expect(first.cp.store.getManagerBinding!()).toEqual(before);
+    await call(fresh, "bridge_manager_resume_instance", { expected_epoch: 1, expected_generation: 1 }, meta("T1"));
+    await fresh.close();
+    // An older, superseded connection cannot silently readopt a now-detached binding.
+    expect((await call(first, "bridge_manager_status", {}, meta("T1"))).data.manager)
+      .toMatchObject({ connection_state: "resume_required", active_instance: false });
+  });
+
   it("fences another connection of the same thread until it resumes explicitly", async () => {
     const { a } = worktrees();
     const first = server(a);

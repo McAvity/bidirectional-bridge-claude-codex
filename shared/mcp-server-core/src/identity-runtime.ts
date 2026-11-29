@@ -218,9 +218,21 @@ export class IdentityRuntime {
     return probe;
   }
 
-  status(): Record<string, unknown> {
+  status(meta?: unknown): Record<string, unknown> {
     const probe = this.prepareRead();
     const manager = probe.managerBinding;
+    let isCallingThread: boolean | null = null;
+    if (manager && this.role === "codex") {
+      try { isCallingThread = this.lastNative(meta).thread_id === manager.native_thread_id; }
+      catch { /* Reads remain available without native context; do not infer authority. */ }
+    }
+    const connectionState = !manager ? null
+      : isCallingThread === null ? "native_context_unavailable"
+      : !isCallingThread ? "foreign_thread"
+      : manager.active_instance_id === this.instanceId ? "active"
+      : manager.active_instance_id === null &&
+          this.cp.store.instanceSeenInEpoch?.(manager.epoch, this.instanceId) === false
+        ? "ready_to_adopt" : "resume_required";
     return {
       workspace: {
         workspace_id: probe.binding?.workspace_id ?? null,
@@ -240,11 +252,13 @@ export class IdentityRuntime {
             instance_generation: manager.instance_generation,
             active_instance: manager.active_instance_id !== null,
             is_calling_instance: manager.active_instance_id === this.instanceId,
+            is_calling_thread: isCallingThread,
+            connection_state: connectionState,
             active_feature_id: manager.active_feature_id,
             resume_hint:
-              manager.active_instance_id === this.instanceId
-                ? null
-                : `bridge_manager_resume_instance {expected_epoch: ${manager.epoch}, expected_generation: ${manager.instance_generation}}`,
+              connectionState === "resume_required"
+                ? `bridge_manager_resume_instance {expected_epoch: ${manager.epoch}, expected_generation: ${manager.instance_generation}}`
+                : null,
           }
         : null,
       recovery: {

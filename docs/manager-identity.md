@@ -53,6 +53,26 @@ well-formed; no identity source or ownership check is bypassed.
   round is never cancelled; the previous session is fenced and can only return through another
   explicit takeover. Reads are never fenced.
 
+## Read-only reconnect status
+
+`bridge_manager_status` classifies `manager.connection_state` using the current
+request's native metadata, without claiming or migrating state:
+
+- `active`: this verified manager thread and connection are active.
+- `ready_to_adopt`: a fresh connection of the same thread follows clean detach;
+  its next authorized mutation adopts it. No explicit resume is needed.
+- `resume_required`: the same thread needs an explicit instance handoff. Confirm
+  the previous connection ended before routine upgrade restoration; a concurrent
+  connection is not permission to supersede it automatically.
+- `foreign_thread`: this request belongs to another native conversation.
+- `native_context_unavailable`: this read has no usable native manager identity.
+
+`manager` is null when unbound. `is_calling_thread` is null for unavailable context,
+otherwise it reports whether the calling thread matches. `resume_hint` appears only
+for `resume_required`. `is_calling_instance=false` by itself is not a recovery request.
+Version/installation identity is separate, in `bridge_server_info`. The installer
+never fabricates host metadata or resumes a manager on behalf of a client.
+
 ## When the bridge refuses
 
 | Code / reason | Meaning and remedy |

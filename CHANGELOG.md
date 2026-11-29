@@ -11,6 +11,12 @@ explicitly.
 
 ## Unreleased
 
+## Bridge 0.8.4 — 2026-11-29 (experimental)
+
+### Added / Fixed
+
+- Upgrade skill verifies the live runtime after reconnect and distinguishes clean manager adoption from explicit resume; no automatic takeover or test task.
+- Manager status reports native caller relationship and reconnect readiness without mutating state.
 - Expose loaded bridge version, runtime id and source commit through `bridge_server_info`; native MCP handshake uses the same package version.
 
 - Linux upgrade observation attributes shared Codex writers to live workspaces using

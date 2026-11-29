@@ -7,7 +7,7 @@
     ".codex/skills/using-bridge",
     "scripts/plugin-packages/skills/bridge-upgrade"
   ],
-  "source_digest": "df4abc3b1c609753cc95ca2ae7e1705878700aadcfc3b502051f84fb3caf51bd",
+  "source_digest": "5561b9b9f2f00ca546915da61a5f8d75cdfb3a02b47ebbddf6d4ed5226bc34a9",
   "files": [
     {
       "path": ".codex-plugin/plugin.json",
@@ -103,7 +103,7 @@
     },
     {
       "path": "skills/bridge-upgrade/SKILL.md",
-      "sha256": "0fa3040463f260653145ac626819ba218a722011e01e181fc8fe40b050e8aaaa"
+      "sha256": "9bedd9aaa30e21ca1e21272e48656ea72713df693ce4ecd4c16eaf5fbb37c666"
     },
     {
       "path": "skills/bridge/SKILL.md",

@@ -481,7 +481,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       if (!ctx.identity) {
         return { workspace: null, process: null, manager: null, identity_enforced: false };
       }
-      return { ...ctx.identity.status(), identity_enforced: true };
+      return { ...ctx.identity.status(ctx.nativeMeta), identity_enforced: true };
     },
   },
   {

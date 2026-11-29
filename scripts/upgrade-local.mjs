@@ -288,7 +288,10 @@ export async function upgrade(options, dependencies = {}) {
         { upgradeExitCode: selected ? 2 : 1 });
     }
   }
-  if (options.apply) out("Restart affected clients to load the new runtime and skills. In the resumed conversation verify bridge_server_info and bridge_manager_status, including the exact workspace root. Review project pin changes before committing.");
+  if (options.apply) {
+    out("Reconnect affected clients to load the selected runtime and skills. In the resumed conversation, finish bridge-upgrade verification: compare live bridge_server_info version/runtime_id/source_commit with the target and check bridge_manager_status for the exact workspace root and manager readiness. Do not repeat apply to refresh a connection. Review project pin changes before committing.");
+    out(`Agent verification instructions: ${join(home, "runtimes", runtime.id, "scripts", "plugin-packages", "skills", "bridge-upgrade", "SKILL.md")}`);
+  }
   out(finalOutcome(0, { apply: options.apply }));
 }
 

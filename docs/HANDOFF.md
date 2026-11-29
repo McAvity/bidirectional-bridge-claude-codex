@@ -1,5 +1,13 @@
 # Current handoff
 
+## Bridge 0.8.4 — release in progress
+
+[Release checkpoint](tasks/bridge-0.8.4-release.md). Authorized public release combines
+Linux shared-writer correction, live runtime identity and agent post-upgrade checks.
+Status distinguishes clean adoption from explicit same-thread resume; no automatic
+foreign takeover or task creation. Final source pin/CI/publication pending. Earlier
+local candidate trial succeeded; active project selections are unchanged by this work.
+
 ## Linux shared-writer upgrade — local candidate
 
 [Correction and validation](tasks/linux-shared-writer-upgrade.md). Branch

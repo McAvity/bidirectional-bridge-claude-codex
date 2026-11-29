@@ -111,6 +111,7 @@ describe("portable upgrade orchestration", () => {
     expect(logs.at(-1)).toContain("Live client verification remains pending");
     expect(logs.join("\n")).toContain("bridge_manager_status");
     expect(logs.join("\n")).toContain("exact workspace root");
+    expect(logs.join("\n")).toContain(join(f.home, "runtimes", f.runtime.id, "scripts/plugin-packages/skills/bridge-upgrade/SKILL.md"));
     expect(f.calls.some(c=>c.program==="codex")).toBe(false);
   });
   it("a failed receipt stops before doctor", async () => {

@@ -1,6 +1,6 @@
 ---
 name: bridge-upgrade
-description: "Upgrade this project's Claude Code / Codex bridge: refresh its installed marketplace plugins, prepare a pinned runtime, choose setup or update, and guide safe client restart. Use for bridge upgrades or an old-runtime compatibility refusal; not for upgrading the Codex or Claude binaries themselves."
+description: "Upgrade this project's Claude Code / Codex bridge: refresh its installed marketplace plugins, prepare a pinned runtime, choose setup or update, and verify the live connection after reconnect. Use for bridge upgrades or an old-runtime compatibility refusal; not for upgrading the Codex or Claude binaries themselves."
 ---
 
 # Bridge upgrade
@@ -137,7 +137,7 @@ to run in the user's shell after `/quit` or normal exit of the affected clients.
 Do not wait inside a client whose own session must exit. Codex can delay unloading
 an unsubscribed conversation (observed default: 60 seconds); waiting is not permission
 to stop a daemon, unload a thread, remove writer locks or bypass a refusal.
-The macOS observer attributes shared-daemon writers to live workspaces; unrelated
+The Linux/macOS observers attribute shared-daemon writers to live workspaces; unrelated
 projects may stay open. An unreadable or unsupported observation remains a refusal.
 Record the original native session id when available from trusted session metadata;
 never guess a session or choose the newest auto-review thread. Restart/resume is a
@@ -191,12 +191,49 @@ on resume, report that separately; a new manager thread is not an automatic work
 
 Doctor inspects CLI configuration and launches a separate MCP probe with the intended
 cwd. Its success is not proof that the resumed conversation has a working connection.
-After restart, require live `bridge_server_info` and `bridge_manager_status` calls
-from that conversation. Verify caller=codex, delegation=allow, and the exact canonical
-workspace root. A missing connection, wrong root or wrong identity leaves live
-verification incomplete; do not create/claim tasks to test it. An unbound manager
-with no state is normal. If Node reports MODULE_NOT_FOUND, compare the attempted
-entry path with the intended project and the daemon cwd before reinstalling anything.
+After reconnect, automatically finish the following checks within the existing upgrade
+request; do not ask the user to remember tool names or request the same checks again.
+If the client is closed, hand off the pending checks and continue when that conversation
+resumes. This skill does not wake a closed client or silently reload MCP connections.
+
+1. Call live `bridge_server_info` and `bridge_manager_status` from this conversation.
+   Compare `version`, `runtime_id` and `source_commit` with the verified installed
+   target manifest and current project selection. Verify the exact canonical workspace
+   root, the expected caller and delegation policy (Codex manager: codex/allow).
+   A mismatch or absent version fields means live verification is incomplete. Diagnose
+   the loaded MCP configuration/reconnect; do not repeat apply merely to refresh a
+   connection, claim the pin proves the loaded version, or create a test task.
+2. For a Codex manager, use `manager.connection_state`:
+   - No manager: normal unbound state; do not create one for verification.
+   - `active`: the current conversation and connection already own the worktree.
+   - `ready_to_adopt`: the same verified conversation is on a fresh connection after
+     clean detach. No resume call is needed; the next independently authorized operation
+     adopts it. Report readiness, not an already-active instance or a failed upgrade.
+   - `resume_required`: first confirm that this is the existing manager conversation
+     and that its previous MCP process/connection has ended. When that fact is established
+     by the upgrade/reconnect evidence, call `bridge_manager_resume_instance` once with
+     freshly read epoch/generation, then reread status and require `active`. This routine
+     same-session restoration is covered by the upgrade request; no extra user approval.
+     If the previous connection may still be active, stop this restoration and explain
+     the conflict. A stale epoch/generation is a conflict to inspect, not a blind retry.
+   - `foreign_thread` or `native_context_unavailable`: preserve state, report the exact
+     identity issue and leave verification incomplete. Never use takeover, another session,
+     task recovery or a database edit as an upgrade verification shortcut.
+   `is_calling_instance=false` alone never establishes that explicit resume is needed.
+   A non-Codex caller is not a Codex manager; do not try to acquire that role.
+3. Report plugin refresh, loaded bridge runtime, manager readiness and workflow selection
+   separately. Installed plugin metadata is not proof the current model reloaded its skills.
+   Read this target's upgrade instructions when the session still has the old skill text;
+   verify discovery through the host's supported mechanism before claiming it refreshed.
+   Existing features retain their workflow locks: a bridge update does not upgrade them
+   or require changing their selected workflow. Do not report every feature as outdated
+   merely because a newer workflow bundle is installed.
+
+Missing connection, wrong root/identity, or ambiguous runtime leaves verification
+incomplete. If Node reports MODULE_NOT_FOUND, compare the attempted entry path with
+the intended project and daemon cwd before reinstalling anything. End with the actual
+outcome: verified/ready, reconnect pending, or a concrete blocker. Do not describe a
+standalone probe as a live client check or imply the feature itself was tested.
 
 Summarize separately: plugin refresh, runtime installed, project pin applied or pending,
 standalone doctor result, live client result, and the exact exit/apply/resume action still needed. A prepared update
