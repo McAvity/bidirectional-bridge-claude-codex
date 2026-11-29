@@ -5,7 +5,7 @@ import { readFileSync, readdirSync, readlinkSync, realpathSync, statSync } from 
 import { run } from "./common.mjs";
 import { fileURLToPath } from "node:url";
 import { randomBytes } from "node:crypto";
-import { basename, dirname, resolve, sep } from "node:path";
+import { basename, dirname, isAbsolute, resolve, sep } from "node:path";
 
 function realOrNull(path) {
   try {
@@ -77,7 +77,7 @@ export function findActiveUse(root, { env = process.env, proc = "/proc", selfPid
   const uid = typeof process.getuid === "function" ? process.getuid() : undefined;
   const entries = [];
   let unreadable = 0;
-  let unknownClientWorkspace = false;
+  const clientWriters = [];
   for (const name of names) {
     const pid = Number(name);
     if (pid === selfPid) continue;
@@ -88,6 +88,7 @@ export function findActiveUse(root, { env = process.env, proc = "/proc", selfPid
       if (error.code !== "ENOENT" && error.code !== "ESRCH") unreadable += 1;
       continue;
     }
+    const initialIdentity = linuxProcessIdentity(base);
     let argv;
     try {
       argv = readFileSync(`${base}/cmdline`, "utf8").split("\0").filter((arg) => arg.length > 0);
@@ -103,6 +104,7 @@ export function findActiveUse(root, { env = process.env, proc = "/proc", selfPid
       if (error.code === "EACCES" || error.code === "EPERM") unreadable += 1;
     }
     const kinds = [];
+    const writerPaths = [];
     const launcher = argv.findIndex((arg) => basename(arg) === "native-bridge-mcp.mjs");
     if (launcher >= 0 && cwd !== null) {
       const flag = argv.indexOf("--workspace", launcher);
@@ -120,23 +122,67 @@ export function findActiveUse(root, { env = process.env, proc = "/proc", selfPid
           if (error.code !== "ENOENT" && error.code !== "ESRCH") unreadable += 1;
           continue;
         }
-        if (inspectClientWriters && client && sharedCodex(argv) && cwd !== canonicalRoot && nativeWriter(target)) unknownClientWorkspace = true;
+        if (inspectClientWriters && client && sharedCodex(argv) && cwd !== canonicalRoot && nativeWriter(target)) writerPaths.push(target);
         if (target.startsWith(stateDirectory)) {
-          kinds.push("state-open");
-          break;
+          if (!kinds.includes("state-open")) kinds.push("state-open");
         }
       }
     } catch (error) {
       if (error.code === "EACCES" || error.code === "EPERM") unreadable += 1;
     }
+    if (writerPaths.length) {
+      const homes = new Set(writerPaths.map(path => dirname(dirname(path))));
+      clientWriters.push({pid, home: homes.size === 1 ? [...homes][0] : null,
+        writer_ids: [...new Set(writerPaths.map(path => basename(path, ".lock")))], identity: initialIdentity});
+    }
     if (kinds.length > 0) entries.push({ pid, kinds, command: describe(argv) });
   }
-  if (unknownClientWorkspace) return { ...unknownWriter(), entries, unreadable };
-  return unreadable > 0
-    ? { ...unknown("some same-user process information could not be read", "close project clients; if host procfs remains restricted, authorize sudo -v in your terminal, then rerun with CLAUDE_CODEX_BRIDGE_PROCESS_INSPECTION=sudo (read-only observer; never sudo the installer)"), entries, unreadable }
-    : { supported: true, entries, unreadable };
+  // Resolve procfs visibility first: this lets the updater use the privileged reader,
+  // rather than masking permission failures with a shared-writer refusal.
+  if (unreadable > 0) return { ...unknown("some same-user process information could not be read", "close project clients; if host procfs remains restricted, authorize sudo -v in your terminal, then rerun with CLAUDE_CODEX_BRIDGE_PROCESS_INSPECTION=sudo (read-only observer; never sudo the installer)"), entries, unreadable };
+  if (!attributeLinuxWriters(canonicalRoot, clientWriters, entries, {env, execute, proc}))
+    return {...unknownWriter(), entries, unreadable};
+  return { supported: true, entries, unreadable };
 }
 
+
+function linuxProcessIdentity(base) {
+  try {
+    const raw = readFileSync(`${base}/stat`, "utf8");
+    const start = raw.slice(raw.lastIndexOf(")") + 2).trim().split(/\s+/u)[19];
+    return /^\d+$/u.test(start ?? "") ? `${statSync(base).uid}:${start}` : null;
+  } catch { return null; }
+}
+
+const writerId = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/u;
+function validWriter(writer) {
+  return writer && Number.isSafeInteger(writer.pid) && writer.pid > 0 &&
+    typeof writer.home === "string" && isAbsolute(writer.home) &&
+    Array.isArray(writer.writer_ids) && writer.writer_ids.length > 0 && writer.writer_ids.length <= 1000 &&
+    writer.writer_ids.every(id => typeof id === "string" && writerId.test(id));
+}
+
+/** Socket RPC stays unprivileged even when procfs needed sudo. No turns or mutations. */
+function attributeLinuxWriters(root, writers, entries, {env, execute, proc = "/proc"}) {
+  for (const writer of writers) {
+    const base = `${proc}/${writer.pid}`;
+    if (!validWriter(writer) || !writer.identity || linuxProcessIdentity(base) !== writer.identity) return false;
+    let observation, report;
+    try {
+      observation = execute("python3", ["-I", "-S", fileURLToPath(new URL("./codex-writer-workspaces.py", import.meta.url))],
+        {env, input: JSON.stringify({home: writer.home, root, pid: writer.pid, writer_ids: writer.writer_ids}), timeoutMs: 15000});
+      report = JSON.parse(observation.stdout);
+    } catch { return false; }
+    if (observation.error || observation.signal || observation.status !== 0 || observation.stderr?.trim() ||
+        report?.supported !== true || typeof report.active !== "boolean" || linuxProcessIdentity(base) !== writer.identity) return false;
+    if (report.active) {
+      const entry = entries.find(entry => entry.pid === writer.pid);
+      if (entry) { if (!entry.kinds.includes("client")) entry.kinds.push("client"); }
+      else entries.push({pid: writer.pid, kinds: ["client"], command: "codex"});
+    }
+  }
+  return true;
+}
 
 function unknownWriter() {
   return { ...unknown("a shared Codex server outside this worktree has open native conversation writers; its cwd does not establish which worktrees it owns", "finish affected client work and release its conversations normally, then retry; do not delete writer locks or automatically stop a shared daemon"), code: "CLIENT_WORKSPACE_UNKNOWN" };
@@ -321,8 +367,19 @@ function privilegedLinuxObservation(root, { env, selfPid, execute, inspectClient
         entry.kinds.some(kind => !kinds.has(kind)))) {
     return unknown("invalid or mismatched process observation", nextStep);
   }
+  // The privileged IPC carries only bounded writer metadata. Never expose it in
+  // the public result, nor load the socket reader into the root interpreter.
+  if (report.client_writers !== undefined && (!Array.isArray(report.client_writers) || report.client_writers.length > 1000 ||
+      report.client_writers.some(writer => !validWriter(writer) || writer.pid === selfPid ||
+        typeof writer.start_time !== "string" || !/^\d+$/u.test(writer.start_time)) ||
+      (report.client_writers.length > 0 && report.client_workspace_unknown !== true)))
+    return unknown("invalid or mismatched process observation", nextStep);
   const entries = report.entries.map(({ pid, kinds, command }) => ({ pid, kinds, command }));
-  if (inspectClientWriters && report.client_workspace_unknown && report.supported && report.unreadable === 0) return { ...unknownWriter(), entries, unreadable: report.unreadable };
   if (!report.supported || report.unreadable !== 0) return { ...unknown("privileged process observation is incomplete", nextStep), entries, unreadable: report.unreadable };
+  if (inspectClientWriters && report.client_workspace_unknown) {
+    const writers = (report.client_writers ?? []).map(writer => ({...writer, identity: `${uid}:${writer.start_time}`}));
+    if (!writers.length || !attributeLinuxWriters(canonicalRoot, writers, entries, {env, execute}))
+      return {...unknownWriter(), entries, unreadable: 0};
+  }
   return { supported: true, entries, unreadable: 0, observer: "sudo-read-only" };
 }

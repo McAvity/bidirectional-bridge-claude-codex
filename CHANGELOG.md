@@ -11,6 +11,13 @@ explicitly.
 
 ## Unreleased
 
+- Linux upgrade observation attributes shared Codex writers to live workspaces using
+  peer-verified read-only RPC, including after privileged procfs inspection. Unrelated
+  conversations no longer block; target clients/state holders and unknown data still do.
+- Bounded upgrade waiting reports WAIT_TIMEOUT with its last refusal when its own
+  observation subprocess times out, while preserving actual SIGINT/SIGTERM interruptions.
+
+
 ## Feature workflow 1.1.6 — 2026-11-14 (experimental)
 
 ### Fixed

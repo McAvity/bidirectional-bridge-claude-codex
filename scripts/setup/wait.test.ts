@@ -42,6 +42,17 @@ describe("bounded read-only upgrade wait",()=>{
     f.options.observe=()=>{if(++calls===1)return blocked("CLIENT_WORKSPACE_UNKNOWN");f.advance(10000);throw new Error("ETIMEDOUT");};
     await expect(waitForPlan(["installer"],f.options)).rejects.toThrow(/WAIT_TIMEOUT.*CLIENT_WORKSPACE_UNKNOWN/);
   });
+  it("keeps the last refusal when a real observation is killed at the wait deadline",async()=>{
+    let calls=0;
+    await expect(waitForPlan(["-e","setTimeout(()=>{},10000)","--"],{
+      cwd:tmpdir(),env:process.env,seconds:1,intervalMs:10,log:()=>{},
+      observe:(args:any, options:any)=>++calls===1?blocked("CLIENT_WORKSPACE_UNKNOWN"):readPlan(args,options)
+    })).rejects.toThrow(/WAIT_TIMEOUT.*CLIENT_WORKSPACE_UNKNOWN/);
+  });
+  it("does not start another observation when the wait budget is exhausted",async()=>{
+    const f=fixture([]);await expect(waitForPlan(["installer"],f.options)).rejects.toThrow("WAIT_TIMEOUT");
+    expect(f.calls()).toBe(10);
+  });
   it("stops immediately on conflicts or mixed nontransient refusals",async()=>{
     for(const plan of [{...blocked(),conflicts:[{code:"FILE_MODIFIED",message:"edited"}]},blocked("RUNTIME_INCOMPLETE"),
       {...blocked(),refusals:[...blocked().refusals,{code:"SETUP_RECORD_FOREIGN"}]},{...blocked(),refusals:[]}]) {
@@ -50,9 +61,11 @@ describe("bounded read-only upgrade wait",()=>{
     }
   });
   it("propagates interrupts without retrying",async()=>{
-    const f=fixture([]);f.options.observe=()=>{throw Object.assign(new Error("interrupted"),{signal:"SIGINT"});};
-    await expect(waitForPlan(["installer"],f.options)).rejects.toMatchObject({signal:"SIGINT"});
-    expect(f.sleeps).toEqual([]);
+    for (const signal of ["SIGINT", "SIGTERM"]) {
+      const f=fixture([]);f.options.observe=()=>{f.advance(10000);throw Object.assign(new Error("interrupted"),{signal});};
+      await expect(waitForPlan(["installer"],f.options)).rejects.toMatchObject({signal});
+      expect(f.sleeps).toEqual([]);
+    }
   });
   it("rejects apply arguments and invalid wait bounds before reading",async()=>{
     for(const seconds of [0,-1,1.5,3601,NaN]) {

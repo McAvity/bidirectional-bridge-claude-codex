@@ -195,10 +195,34 @@ class TransportTest(unittest.TestCase):
                 with self.assertRaises(ValueError): self.reader(data).receive()
 
     def test_wrong_socket_peer_refuses_before_rpc(self):
-        with patch.object(m.socket, 'socket') as socket:
+        with patch.object(m.sys, 'platform', 'darwin'), patch.object(m.socket, 'socket') as socket:
             socket.return_value.getsockopt.return_value = struct.pack('i', 321)
             with self.assertRaises(ValueError): m.Reader('/synthetic/home', 123)
             socket.return_value.sendall.assert_not_called()
 
 
 if __name__ == '__main__': unittest.main()
+
+
+class PeerIdentityTest(unittest.TestCase):
+    def test_linux_real_socket_peer_and_wrong_pid(self):
+        if m.sys.platform != 'linux': self.skipTest('Linux peer credentials')
+        left, right = m.socket.socketpair()
+        try:
+            m.verify_peer(left, m.os.getpid())
+            with self.assertRaises(ValueError): m.verify_peer(left, m.os.getpid()+1)
+        finally:
+            left.close(); right.close()
+
+    def test_linux_other_uid_refuses(self):
+        class Socket:
+            def getsockopt(self, *args): return struct.pack('3i', 123, m.os.getuid()+1, 0)
+        with patch.object(m.sys, 'platform', 'linux'):
+            with self.assertRaises(ValueError): m.verify_peer(Socket(), 123)
+
+    def test_darwin_peer_is_still_checked(self):
+        class Socket:
+            def getsockopt(self, *args): return struct.pack('i', 123)
+        with patch.object(m.sys, 'platform', 'darwin'):
+            m.verify_peer(Socket(), 123)
+            with self.assertRaises(ValueError): m.verify_peer(Socket(), 124)

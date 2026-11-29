@@ -60,7 +60,8 @@ class ProcessObserverTests(unittest.TestCase):
         result = self.run_scan()
         self.assertTrue(result['supported'])
         self.assertTrue(result['client_workspace_unknown'])
-        self.assertNotIn('11111111', str(result))
+        self.assertEqual(result['client_writers'], [{'pid': 200, 'home': self.tmp.name, 'start_time': '123',
+            'writer_ids': ['11111111-2222-3333-4444-555555555555']}])
         self.assertEqual(result['entries'], [])
 
     def test_dispatcher_and_empty_argv_holder(self):

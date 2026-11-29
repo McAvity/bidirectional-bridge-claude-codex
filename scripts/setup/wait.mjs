@@ -14,7 +14,7 @@ export function readPlan(args, options) {
   });
   if (result.error || result.signal || ![0, 1].includes(result.status)) {
     throw Object.assign(new Error(`Plan observation failed: ${result.error?.message ?? result.signal ?? `exit ${result.status}`}; ${result.stderr?.trim() ?? ""}`),
-      { signal: result.signal, exitCode: result.status });
+      { signal: result.signal, exitCode: result.status, code: result.error?.code });
   }
   let plan;
   try { plan = JSON.parse(result.stdout); } catch {
@@ -36,11 +36,12 @@ export async function waitForPlan(args, { cwd, env, seconds, log = console.log,
   const start = now(), deadline = start + seconds * 1000;
   let waited = false, lastReason = "no completed observation";
   while (true) {
+    if (now() >= deadline) throw new Error(`WAIT_TIMEOUT after ${seconds}s for ${cwd}. Last observation: ${lastReason}. No project apply started.`);
     let plan;
     try {
       plan = observe(args, { cwd, env, timeoutMs: Math.max(1, Math.floor(Math.min(30000, deadline - now()))) });
     } catch (error) {
-      if (!error.signal && ![130, 143].includes(error.exitCode) && now() >= deadline) {
+      if ((error.code === "ETIMEDOUT" || (!error.signal && ![130, 143].includes(error.exitCode))) && now() >= deadline) {
         throw new Error(`WAIT_TIMEOUT after ${seconds}s for ${cwd}. Last observation: ${lastReason}. No project apply started.`);
       }
       throw error;

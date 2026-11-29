@@ -1,5 +1,14 @@
 # Current handoff
 
+## Linux shared-writer upgrade — local candidate
+
+[Correction and validation](tasks/linux-shared-writer-upgrade.md). Branch
+`fix/linux-shared-writer-upgrade`, candidate bridge 0.8.4; not published. Linux
+resolves shared Codex writers using peer-verified live metadata, without root RPC
+or stopping unrelated clients. Wait deadline preserves the actual blocking reason.
+Full validation and a local project trial are next; existing runtime and project pins
+remain unchanged. Workflow 1.1.6 and public distribution pin remain unchanged.
+
 ## Workflow 1.1.6 — hcom recovery published — 2026-11-14
 
 [Release checkpoint and upgrade procedure](tasks/workflow-1.1.6-release.md).

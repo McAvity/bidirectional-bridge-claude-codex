@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Read live Codex metadata over its local socket; never resume/subscribe/unload a thread.
 
-Optional macOS refinement of the conservative process scan. No transcript, database,
+Linux/macOS refinement of the conservative process scan. No transcript, database,
 model request or third-party module. Failure preserves CLIENT_WORKSPACE_UNKNOWN.
 """
 import base64
@@ -18,16 +18,30 @@ LIMIT = 4 * 1024 * 1024
 ID = re.compile(r'^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$')
 
 
+def verify_peer(sock, pid):
+    """Bind metadata to the observed daemon, not the invoking client's default home."""
+    if sys.platform == 'linux':
+        peer_pid, peer_uid, _ = struct.unpack('3i', sock.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))
+        if peer_pid != pid or peer_uid != os.getuid():
+            raise ValueError('peer mismatch')
+    elif sys.platform == 'darwin':
+        if struct.unpack('i', sock.getsockopt(0, 2, 4))[0] != pid:
+            raise ValueError('peer mismatch')
+    else:
+        raise ValueError('unsupported platform')
+
+
 class Reader:
     def __init__(self, home, pid):
         self.sock = socket.socket(socket.AF_UNIX)
         self.sock.settimeout(3)
         self.deadline = time.monotonic() + 10
         self.sock.connect(os.path.join(home, 'app-server-control', 'app-server-control.sock'))
-        # Darwin LOCAL_PEERPID: bind the RPC result to the process observed by lsof,
-        # not an arbitrary daemon selected by the invoking client's CODEX_HOME.
-        if struct.unpack('i', self.sock.getsockopt(0, 2, 4))[0] != pid:
-            raise ValueError('peer mismatch')
+        try:
+            verify_peer(self.sock, pid)
+        except Exception:
+            self.sock.close()
+            raise
         self.file = self.sock.makefile('rb')
         self.serial = 0
         key = base64.b64encode(os.urandom(16)).decode()
@@ -179,7 +193,7 @@ def inspect(reader, home, root, writer_ids):
 def main():
     reader = None
     try:
-        if sys.platform != 'darwin':
+        if sys.platform not in ('darwin', 'linux'):
             raise ValueError('unsupported platform')
         request = json.loads(sys.stdin.read(65537))
         home, root, pid, ids = (request[k] for k in ('home', 'root', 'pid', 'writer_ids'))

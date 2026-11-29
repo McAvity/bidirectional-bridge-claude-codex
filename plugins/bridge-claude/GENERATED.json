@@ -1,17 +1,17 @@
 {
   "format": "claude-codex-bridge.generated-package/v1",
   "plugin": "bridge-claude",
-  "version": "0.8.3",
+  "version": "0.8.4",
   "generator": "scripts/plugin-packages/generate.mjs",
   "canonical_sources": [
     ".claude/skills/using-bridge",
     "scripts/plugin-packages/skills/bridge-upgrade"
   ],
-  "source_digest": "5c765b09d1e42bcd8732e89db26d7bdfd6c56de786443a5d5e0e9c3190c91528",
+  "source_digest": "df4abc3b1c609753cc95ca2ae7e1705878700aadcfc3b502051f84fb3caf51bd",
   "files": [
     {
       "path": ".claude-plugin/plugin.json",
-      "sha256": "fb7bf91db04b6a2e55a097165ed14ad314e17aa21f6d9942510175bbf1e117ef"
+      "sha256": "72fc935eb96454a9998d591cb0d451e085f651a4955c7a3c891cc31680887329"
     },
     {
       "path": "scripts/bridge-project/dispatch.mjs",
@@ -63,7 +63,7 @@
     },
     {
       "path": "scripts/setup/codex-writer-workspaces.py",
-      "sha256": "a0fc4ca20000d909e5edb23559e5e47ec182256e4896f750a5f886e12b7bb675"
+      "sha256": "770e444926c9fe54d36703aa9b02ce9a30d0ce14b4391d2102de379a6fc28368"
     },
     {
       "path": "scripts/setup/common.mjs",
@@ -83,11 +83,11 @@
     },
     {
       "path": "scripts/setup/process-observer.py",
-      "sha256": "7de069fcf5ba5b82e46f6e9c23f6a196f16bd36309f683eec1a262478c664738"
+      "sha256": "60c64d032716202196f1398a14a578d066c8e8abda38a1891a742f3c339cf62f"
     },
     {
       "path": "scripts/setup/processes.mjs",
-      "sha256": "de8cef6b63d596c30c2c8d67dd2d1e3874ae133f84a31db350c515c76a4912d8"
+      "sha256": "f9da317f166bfdf190c62ceb2c5aa3af85f685126fc4b5784ef04db905bb6aa8"
     },
     {
       "path": "scripts/setup/runtime.mjs",

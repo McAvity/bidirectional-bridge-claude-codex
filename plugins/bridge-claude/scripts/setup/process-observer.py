@@ -1,7 +1,9 @@
 """Read-only Linux process observer. Invoked via system Python -I -S, never imports project code.
 
 Only main requires root; observe is separately testable against synthetic procfs.
-No argv, cwd targets or fd targets are returned. No files or processes are modified.
+No argv, prompts or arbitrary file targets are returned. Bounded writer home/IDs and
+process start time are private IPC to the unprivileged socket reader, never public output.
+No files or processes are modified.
 """
 import errno
 import json
@@ -24,7 +26,9 @@ def observe(root, uid, installer_pid, proc='/proc'):
     entries = []
     issues = []
     seen = {}
+    before, after = {}, {}
     client_workspace_unknown = False
+    client_writers = []
     own_pid = os.getpid()
     root = os.path.realpath(root)
     state = root + '/.bridge/'
@@ -61,6 +65,7 @@ def observe(root, uid, installer_pid, proc='/proc'):
                     continue
                 cwd = os.path.realpath(os.readlink(base + '/cwd'))
                 kinds = []
+                writers = []
                 launchers = [i for i, arg in enumerate(argv) if os.path.basename(arg) == 'native-bridge-mcp.mjs']
                 for index in launchers:
                     tail = argv[index + 1:]
@@ -88,13 +93,20 @@ def observe(root, uid, installer_pid, proc='/proc'):
                         raise
                     if client and 'app-server' in argv and '--no-daemon' not in argv and cwd != root and re.search(r'/thread-writer-locks/[0-9a-f-]+\.lock$', target):
                         client_workspace_unknown = True
-                    if target.startswith(state):
+                        writers.append(target)
+                    if target.startswith(state) and 'state-open' not in kinds:
                         kinds.append('state-open')
-                        break
                 if identity(base) != initial:
                     issues.append({'pid': pid, 'code': 'PROCESS_CHANGED'})
                     continue
                 seen[pid] = initial
+                if writers:
+                    homes = {os.path.dirname(os.path.dirname(path)) for path in writers}
+                    if len(homes) != 1 or len(writers) > 1000:
+                        issues.append({'pid': pid, 'code': 'INVALID_WRITER_DATA'})
+                    else:
+                        client_writers.append({'pid': pid, 'home': homes.pop(), 'start_time': initial[1],
+                                               'writer_ids': sorted({os.path.basename(path)[:-5] for path in writers})})
                 if kinds:
                     # Report fixed labels, not process-controlled strings (potential prompts).
                     entries.append({'pid': pid, 'kinds': kinds, 'command': 'process'})
@@ -113,6 +125,8 @@ def observe(root, uid, installer_pid, proc='/proc'):
     result = {'supported': not issues, 'entries': sorted(entries, key=lambda entry: entry['pid']), 'unreadable': len(issues)}
     if client_workspace_unknown:
         result['client_workspace_unknown'] = True
+        result['client_writers'] = [writer for writer in client_writers
+                                    if after.get(writer['pid']) == before.get(writer['pid'])]
     return result
 
 
