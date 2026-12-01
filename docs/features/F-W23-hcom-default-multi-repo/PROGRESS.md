@@ -12,3 +12,16 @@ Plan PASS (review01), R23-P01…03 przyjęte. Native executor w23_adapter implem
 Adapter52a0678: 125 hcom, 80 multi-repo PASS; reviewer18+report-only PASS. Pakiet5d58ad9 = 1.2.0-3011c94bf53c. Pilot native w23_pilot ma jednorazowy projekt i Claude przez hcom; w toku. Build/pakiety/skille/linki PASS, tooling140 PASS. Pełne JS/Python ujawniły odmowę ACTIVE_USE_UNKNOWN starego instalatora; reprodukcja bazowa trwa. Test nagłówka poprawiony (17 distribution PASS). Prywatne logi pod /tmp/bridge-w23-*, brak zmian użytkowych projektów.
 
 Reprodukcja bazowa: czysty klon97e2888, targeted bridge-project install test daje ten sam ACTIVE_USE_UNKNOWN. Stary instalator/silnik/.ts testy niezmienione. Pełne JS:719 PASS,83 FAIL,8 skip (2 pliki instalatora); Python396 testów,2 CodexHost odmowy środowiskowe oraz3 stare asercje nagłówka poprawione i rechecked17/17. Nie przedstawiać pełnej regresji jako PASS.
+
+## Końcowy checkpoint
+
+Cały W23-01…03 dostarczony lokalnie; code review i real pilot zakończone.
+REPORT.md zawiera AC, ograniczenia i następny krok: odbiór użytkownika.
+Pilot w /tmp/bridge-w23-pilot-20261201: parent finalbebb3f77,
+child5fb0d384, sourcec0b07d32 niezmieniony. Trzy accepted receipts są technicznym
+odbiorem rund, nie akceptacją featura. Stan finished, normal stop confirmed.
+Private state: state/feature-workflow/hcom/f3b56cb34ed812b4bc1b174c/state.json;
+summary obok. Zachować cały katalog do odbioru; żadnych raw danych w Git.
+Runtime0.8.4 i piny niezmienione, workflow candidate1.2.0-3011c94bf53c niepublikowany.
+Brak nowych otwartych findingów produktu. R23-V02 host test limitation pozostaje;
+pełnego zestawu instalatora nie nazywać PASS. Bez dodatkowych rund/review/release.

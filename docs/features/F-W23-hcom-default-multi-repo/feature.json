@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "feature_id": "F-W23-hcom-default-multi-repo",
-  "phase": "execution",
+  "phase": "review",
   "brief": "docs/features/F-W23-hcom-default-multi-repo/brief.md",
   "design": "docs/features/F-W23-hcom-default-multi-repo/design.md",
   "tasks": [
@@ -14,6 +14,6 @@
     "docs/features/README.md"
   ],
   "latest_decision": "docs/features/F-W23-hcom-default-multi-repo/decisions/01.md",
-  "next_action": "W23-01…03 w realizacji; końcowe review i pilot wymagane.",
-  "latest_review": "docs/features/F-W23-hcom-default-multi-repo/reviews/01-plan.md"
+  "next_action": "Odbiór użytkownika lokalnej dostawy F-W23; raport obejmuje ograniczenia hosta/pilota. Bez push/merge/release/migracji.",
+  "latest_review": "docs/features/F-W23-hcom-default-multi-repo/reviews/02-implementation.md"
 }

@@ -1,18 +1,20 @@
 # Current handoff
 
-## F-W23 — implementation in progress — 2026-12-01
+## F-W23 — local delivery awaiting user acceptance — 2026-12-01
 
-[Plan](features/F-W23-hcom-default-multi-repo/design.md),
-[authority](features/F-W23-hcom-default-multi-repo/decisions/01.md),
+[Report](features/F-W23-hcom-default-multi-repo/REPORT.md),
+[review](features/F-W23-hcom-default-multi-repo/reviews/02-implementation.md),
 [progress](features/F-W23-hcom-default-multi-repo/PROGRESS.md).
 Worktree `.worktrees/F-W23`, branch `design/F-W23-hcom-default-multi-repo`.
-User explicitly corrected the request to implement F-W23 now and defer F-W22's
-installation/migration. Default hcom routing belongs to F-W23; future W22-04 reuses it.
-Independent plan PASS at 14377b1; R23-P01…03 adopted in implementation.
-Native local adapter executor and coordinator instruction edits have disjoint ownership;
-not a live hcom pilot. Candidate workflow 1.2.0, Bridge 0.8.4 unchanged.
-Next: finish adapter, integrated tests/review, isolated real hcom pilot and final handoff.
-No live project migration, runtime upgrade, push, merge or publication authorized here.
+W23-01…03 implemented: default hcom, F-W20 multi-repo adapter, dual-client packages.
+Candidate workflow1.2.0-3011c94bf53c; Bridge0.8.4 unchanged. Independent code review
+PASS; real native Codex→Claude pilot:3 rounds/one session, parent+child receipts,
+final16+18 tests and normal stop PASS. Hcom125/multi-repo80/tooling140 PASS.
+Full legacy installer regression remains host-limited: ACTIVE_USE_UNKNOWN also
+reproduces on baseline97e2888. See report; do not claim all tests passed.
+User authorized F-W23 now; F-W22 installation/migration remains deferred and must
+reuse F-W23 routing. Next: user acceptance, then separately authorized integration/
+publication. No runtime/pin/profile changes, push, merge or live-project migration.
 
 ## Bridge 0.8.4 — published — 2026-11-29
 

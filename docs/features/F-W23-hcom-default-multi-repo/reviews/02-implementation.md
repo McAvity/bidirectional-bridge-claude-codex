@@ -24,3 +24,13 @@ set nie daje COMPLETE. Niezależne review kodu i odbiór użytkownika pozostają
 AC01/04/05/07: instrukcje i testy helperów, pilot jeszcze w toku. AC08 wykorzystuje
 procedurę F-W20, reviewer nie wykonywał merge. Nie dublował pełnej regresji ani
 pilota, nie odczytywał materiałów operatora. PASS kodu nie oznacza odbioru featura.
+
+## Domknięcie dowodów przez koordynatora — 2026-12-01
+
+Pilot native Codex→Claude hcom zakończył3 rundy, jedną sesję, parent+child;
+review każdej dostawy i końcowe16+18 tests PASS. Koordynator nadrzędny niezależnie
+odczytał3 saved report/receipt (acceptable:true), reran16+18 testów, potwierdził
+clean parent/child oraz niezmieniony source. Normal stop/reconcile potwierdzone.
+[Raport](../REPORT.md) rozdziela live pilot, testy helperów i odmowy legacy testów
+hosta; nie udaje pełnego zielonego CI ani live restart/BLOCKED recovery. Brak nowych
+findingów produktu z pilota; pełne ograniczenia pozostają jawne do odbioru użytkownika.
