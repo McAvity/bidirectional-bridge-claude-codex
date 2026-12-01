@@ -44,8 +44,9 @@ def prepare(dest, package):
     shutil.copytree(package, candidate)
     source, project = dest / 'source-lib', dest / 'project'
     repository(source)
+    write(source, '.gitignore', '__pycache__/\n')
     write(source, 'numbers.py', 'def add(a, b):\n    raise NotImplementedError\n')
-    git(source, 'add', 'numbers.py')
+    git(source, 'add', 'numbers.py', '.gitignore')
     git(source, 'commit', '-qm', 'Synthetic dependency baseline')
     source_base = git(source, 'rev-parse', 'HEAD')
     repository(project)

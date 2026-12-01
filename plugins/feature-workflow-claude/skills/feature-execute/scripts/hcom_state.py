@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Private hcom bookkeeping, not a launcher or a Git delivery validator.
+"""Private hcom bookkeeping, not a launcher.
 
 Only a fresh init/prepare permits launch/send in its immediate caller. Re-reading
 state never grants that permission: an interrupted caller must inspect hcom history.
 The coordinator independently verifies workflow bytes, Git scope, tests and review
-before recording a receipt. This helper never invokes hcom, Git or a model.
+before recording a receipt. Multi-repo rounds also reuse F-W20 read-only Git checks.
+This helper never launches hcom, a model or a Git write.
 """
 import argparse
 from contextlib import contextmanager
@@ -199,11 +200,17 @@ def contract(path, state, expected_sha256=None):
     require(type(data.get('round')) is int and data['round'] > 0, 'ROUND_REQUIRED')
     require(re.fullmatch('[0-9a-f]{40}', str(data.get('base_commit', ''))), 'BASE_REQUIRED')
     require(isinstance(data.get('write_scope'), list) and bool(data['write_scope']), 'SCOPE_REQUIRED')
-    for scope in data['write_scope']:
-        relative_path(scope, state['workspace'])
-    contract_checks(data)
     relative_path(data.get('ledger_dir'), state['workspace'])
     relative_path(data.get('report_path'), state['workspace'])
+    repo_map = None
+    if 'repo_map' in data:
+        sys.dont_write_bytecode = True
+        import hcom_multi_repo as MR
+        repo_map = MR.load(data)
+    for scope in data['write_scope']:
+        if repo_map is None or not MR.scope_is_mapped(scope, repo_map):
+            relative_path(scope, state['workspace'])
+    contract_checks(data)
     return data, str(resolved), digest
 
 
@@ -214,6 +221,10 @@ def report(path, state, current):
     data = read_json(path)
     require(isinstance(data, dict), 'REPORT_OBJECT_REQUIRED')
     c = current['contract']
+    if 'repo_map' in c:
+        sys.dont_write_bytecode = True
+        import hcom_multi_repo as MR
+        MR.load(c)  # Hash/correlation only: PARTIAL must remain resumable without a sidecar.
     for key in ('feature_id', 'task_id', 'round', 'workflow_identity'):
         require(data.get(key) == c[key] and type(data.get(key)) is type(c[key]),
                 'REPORT_' + key.upper() + '_MISMATCH')
@@ -257,6 +268,12 @@ def acceptance_issues(delivered, c):
         issues['missing_checks'] = missing
     if nonpassing:
         issues['nonpassing_checks'] = nonpassing
+    if 'repo_map' in c:
+        sys.dont_write_bytecode = True
+        import hcom_multi_repo as MR
+        multi_repo = MR.acceptance_issues(c, delivered)
+        if multi_repo:
+            issues['multi_repo'] = multi_repo
     return issues
 
 
@@ -315,8 +332,13 @@ def run(args):
     require(Path(workspace).is_dir(), 'WORKSPACE_MISSING')
     require(re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*', args.feature), 'FEATURE_ID_INVALID')
     result = {'ok': True, 'launch_permitted': False, 'dispatch_permitted': False, 'shutdown_permitted': False}
-    if args.command in ('report-template', 'validate-report'):
+    if args.command in ('report-template', 'validate-report', 'preflight'):
         c, context = stateless_contract(args, workspace)
+        if args.command == 'preflight':
+            require('repo_map' in c, 'REPO_MAP_REQUIRED')
+            sys.dont_write_bytecode = True
+            import hcom_multi_repo as MR
+            return result | {'preflight': MR.preflight(c)}
         if args.command == 'report-template':
             return result | {'report': report_template(c)}
         delivered = report(args.report, context, {'contract': c})
@@ -377,6 +399,10 @@ def run(args):
             c, path, digest = contract(args.contract, state)
             require(c['round'] == len(state['rounds']) + 1, 'ROUND_ALREADY_PREPARED_OR_OUT_OF_ORDER')
             require(not state['rounds'] or settled(state['rounds'][-1]), 'PREVIOUS_ROUND_UNSETTLED')
+            if 'repo_map' in c:
+                sys.dont_write_bytecode = True
+                import hcom_multi_repo as MR
+                MR.preflight(c)
             state['rounds'].append({'contract': c, 'contract_path': path, 'contract_sha256': digest,
                                     'prepared_at': now(), 'send_event_id': None, 'receipt': None})
             result['dispatch_permitted'] = True
@@ -410,7 +436,7 @@ def validate_binding(state, workspace, feature):
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('command', choices=['namespace', 'init', 'bind', 'status', 'check-session', 'prepare', 'sent', 'receipt',
-                                      'report-template', 'validate-report', 'close-check'])
+                                      'report-template', 'validate-report', 'preflight', 'close-check'])
     p.add_argument('--output', choices=['json', 'path'], default='json',
                    help='path prints only the canonical state directory; namespace only')
     for flag in ('workspace', 'feature'):

@@ -62,16 +62,15 @@ Use the conversation's language; when unavailable, use the brief's language. Inv
 
 ## Execution transport
 
-After resolving the selected instructions, preserve an explicit request to use hcom in
-`feature.json.execution.transport = "hcom"` once the index exists. Before planning creates
-that index, carry the choice in the brief/decision. Read the recorded choice on every resume.
-Do not start a worker during planning or while execution approval is pending. Hcom execution
-uses feature-execute's [hcom loop](../feature-execute/references/hcom-loop.md); the same
-phases, local commits, independent review and human gates apply. Questions, decisions and
-acceptance are persisted in the ordinary feature documents, without Bridge state calls.
-A recorded Bridge workstream must be settled before an explicitly authorized migration;
-never switch transports merely because a tool is absent or a call failed. Missing selection
-preserves existing routing. Source resolution and workflow version pins still apply.
+After resolving the selected instructions, use feature-execute's
+[transport selection](../feature-execute/references/transport-selection.md) when execution
+is authorized. New delegated execution defaults to hcom unless an explicit or recorded
+choice applies. Preserve an explicit choice in `feature.json.execution.transport` once the
+index exists; retain it in the checkpoint before then. Do not launch during planning or
+pending execution approval. Continue existing transport/session/workflow on resume;
+no fresh default after interruption. Hcom uses the same feature-execute
+[hcom loop](../feature-execute/references/hcom-loop.md), including multi-repo preparation
+and receipt; flow does not create another scheduler or acceptance path.
 
 ## Resume before advancing
 

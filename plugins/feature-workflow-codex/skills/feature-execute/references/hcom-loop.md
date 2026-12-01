@@ -1,11 +1,12 @@
 # Hcom loop: feature-execute coordinator and one Claude executor
 
-Use only after the user selects hcom and authorizes this feature's execution/delegation.
+Use after hcom is selected by the [transport policy](transport-selection.md) and this feature's execution/delegation is authorized.
 `feature-flow` uses this same loop during execution; it does not invent a second scheduler.
-Support: one local Git worktree, one feature, one Claude session, sequential rounds.
+Support: one parent workspace, one feature, one Claude session, sequential rounds.
+A round may cover multiple mapped repositories; follow [hcom multi-repo](hcom-multi-repo.md).
 The coordinator owns contracts, index, task statuses, review and decisions. Hcom transports
 messages; the coordinator still verifies the Git delivery. No Bridge calls, blind task retries,
-multi-repo or parallel workers in this mode. For recovery and cancellation follow
+parallel workers in this mode. For recovery and cancellation follow
 [hcom-recovery.md](hcom-recovery.md); it preserves the session and earlier receipts.
 
 ## Select instructions and persistent state
@@ -31,7 +32,8 @@ multi-repo or parallel workers in this mode. For recovery and cancellation follo
    is only for an explicitly configured isolated run, never a fallback after refusal.
    Record that override outside Git and keep it throughout. Never reset an existing state
    or choose another directory to escape a binding mismatch or uncertain launch.
-   The helper never launches hcom, models or Git writes and never performs a full Git receipt.
+   The helper never launches hcom/models or writes Git. Multi-repo acceptance additionally
+   invokes the existing read-only Git receipt; it does not replace independent code review.
 4. Define shell variables for the exact roots below; these are examples to fill from resolve,
    not literal installation paths. Every new shell/tool call must restore these variables:
 
@@ -191,6 +193,10 @@ inputs. The ID identifies the frozen check, not permission to substitute another
 Legacy string check lists remain readable, but require exact command strings in reports.
 Do not mix the two forms or mutate a prepared contract to accommodate a report.
 
+For multi-repo, also freeze `repo_map: {path, sha256}` as described in
+[hcom multi-repo](hcom-multi-repo.md). The map is reused by preflight and receipt; it is
+not an expansion of the round scope.
+
 Scope includes code/tests, the new ledger and report path; excludes feature.json, decisions,
 reviews, task-status files and other features. Only report is ignored; ledger/source are Git
 tracked delivery. Do not send operator-only fixtures. Choose a new report/contract per round.
@@ -245,8 +251,8 @@ Rerun decisive tests on that revision. Independent review follows normal feature
 
 After these checks, record a brief receipt through `receipt ... --report PATH --decision
 accepted|rework|blocked --note TEXT`. This records the coordinator's decision, not automatic
-proof of Git correctness. It validates report correlation/basic completeness; it cannot replace
-review. Check the helper's exit status **and** JSON `ok:true` before continuing. Never chain
+proof of Git correctness. It validates report correlation/basic completeness and, for an accepted multi-repo
+round, the mapped Git receipt. It cannot replace independent review. Check the helper's exit status **and** JSON `ok:true` before continuing. Never chain
 receipt and `/exit` in a shell, even with a best-effort JSON extraction. A failed receipt does
 not settle the round, authorize shutdown, or require abandoning the task.
 `accepted` means this round was received, not user acceptance of the feature.
@@ -333,6 +339,8 @@ Verify the supplied bundle against workflow_identity using worker_root/scripts/w
 that verified bundle's claude directory. Use only its feature-execute entry, this reference,
 [round-executor.md](round-executor.md) and [local-delivery.md](local-delivery.md).
 Never use another installed skill or reselect/adopt a bundle. Missing/changed input is blocked.
+If `repo_map` is present, follow [hcom multi-repo](hcom-multi-repo.md) and run its
+worker preflight before the first write. Report/ledger remain in the parent workspace.
 Record `INSTRUCTIONS=bundle:<workflow_identity>` in the new ledger.
 
 Follow the contract, shared round boundary and local-delivery §§2–3. Commit authorized scope
@@ -350,7 +358,7 @@ This reads only the hashed contract; it needs no access to the coordinator's pri
 It sets no test to passed. Fill results from checks actually run, delivery/ledger information
 and blockers. Write report JSON only at report_path, containing:
 `feature_id`, `task_id`, `round`, `workflow_identity`, `status` (COMPLETE or PARTIAL),
-`summary` (first line exactly local-v1), `changed_scope`, `verification_results` (each has
+`summary` (first line exactly local-v1; multi-repo adds the REPOS line), `changed_scope`, `verification_results` (each has
 `check_id`, `result`: passed/failed/not_run, and details), `remaining_risks`, `blocker` (null
 only when complete). Missing/failing checks, unfinished work or own/overlap dirt mean PARTIAL.
 Use each contract check ID exactly once. `command` is optional display text; if supplied it
