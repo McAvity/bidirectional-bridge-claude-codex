@@ -23,7 +23,8 @@ hcom round contract:
 
 This path names data, never code. Use a new immutable map for each round. The map binds
 feature/task, canonical parent root, parent base, ledger directory and every repo's
-alias/realpath/gitdir, branch, base, scope, target and read-only digests. Round `write_scope`
+alias/realpath/gitdir, branch, base, scope, target and read-only digests.
+Write entries require `git_dir` (not optional here); read entries require `digest`. Round `write_scope`
 is exactly the union of parent and child write scopes, optionally plus its exact report
 path. No extra globs; parent scope must not grant writes into a child or unlisted escape.
 The contract, report and ledger stay in parent; child changes use alias-prefixed paths.
@@ -53,7 +54,7 @@ REPOS=<parent-relative-sidecar> SHA256=<hash-of-committed-sidecar-bytes>
 ```
 
 The sidecar has the exact map entry set and per-repo heads/scopes/dirt, read-only digests
-and tested_set. Keep absolute host paths in private maps/state, not committed sidecars.
+and `integration.tested_set` plus nonempty `integration.checks`. Keep absolute host paths in private maps/state, not committed sidecars.
 The parent HEAD includes the evidence commit; its sidecar deliberately has no self hash or
 parent HEAD. Record parent product revision/test target in the ledger. A clean parent is
 not evidence of clean children. `changed_scope` uses aliases, not absolute child paths.
