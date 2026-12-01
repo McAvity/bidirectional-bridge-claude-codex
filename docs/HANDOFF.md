@@ -1,15 +1,18 @@
 # Current handoff
 
-## F-W23 — default hcom and multi-repo brief — 2026-12-01
+## F-W23 — implementation in progress — 2026-12-01
 
-[Brief](features/F-W23-hcom-default-multi-repo/brief.md) on
-`design/F-W23-hcom-default-multi-repo`. Combines default hcom routing for new
-authorized execution with F-W20 repo isolation, per-repo receipts and integration
-in one hcom workstream. Preserve explicit choices, existing transport/session and
-workflow locks. F-W22 already plans default hcom without MCP; planning must reuse
-that scope rather than duplicate routing or installation/migration work.
-Design only: no implementation tasks, runtime changes, model pilot or publication.
-Next: feature-plan F-W23, then plan review and execution decision.
+[Plan](features/F-W23-hcom-default-multi-repo/design.md),
+[authority](features/F-W23-hcom-default-multi-repo/decisions/01.md),
+[progress](features/F-W23-hcom-default-multi-repo/PROGRESS.md).
+Worktree `.worktrees/F-W23`, branch `design/F-W23-hcom-default-multi-repo`.
+User explicitly corrected the request to implement F-W23 now and defer F-W22's
+installation/migration. Default hcom routing belongs to F-W23; future W22-04 reuses it.
+Independent plan PASS at 14377b1; R23-P01…03 adopted in implementation.
+Native local adapter executor and coordinator instruction edits have disjoint ownership;
+not a live hcom pilot. Candidate workflow 1.2.0, Bridge 0.8.4 unchanged.
+Next: finish adapter, integrated tests/review, isolated real hcom pilot and final handoff.
+No live project migration, runtime upgrade, push, merge or publication authorized here.
 
 ## Bridge 0.8.4 — published — 2026-11-29
 

@@ -162,7 +162,11 @@ No record, a replaced gitdir, another branch or a base that is not an ancestor a
 checkout is not written. Clarify ownership first. A branch name or a shared remote is never
 evidence.
 
-## 6. Bridge round executor
+## 6. Round executor
+
+For hcom, use [hcom-multi-repo.md](hcom-multi-repo.md) for the frozen reference and
+initial preflight; the evidence/receipt/integration below apply to both transports.
+The following REPO_MAP wording describes the Bridge envelope.
 
 The round contract is your authority. Its `REPO_MAP=<path> SHA256=<hash>` line names the map
 listing every repo you may touch. Never add a repository or a binding the map does not name; report

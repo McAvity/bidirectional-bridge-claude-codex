@@ -9,12 +9,13 @@ Read [the shared workflow](../../../docs/features/README.md) first, then the rel
 
 ## Execution transport and delegated role
 
-After the normal instruction-source resolution, read `feature.json.execution.transport`.
-An explicit request such as “execute F-X through hcom” selects `hcom`; record it before
-launching work. Keep the recorded choice on continuation. Absence preserves the existing
-local/Bridge routing. Explicit `bridge` uses the existing Bridge mode below. Never silently
-switch an existing choice or bypass an active `feature.json.bridge` workstream: settle its
-state and obtain explicit migration scope first. A failed Bridge call is not hcom selection.
+After normal instruction-source resolution, choose execution transport using
+[transport selection](references/transport-selection.md). For new authorized delegated
+execution with no recorded/explicit choice, default to **hcom**. Record the choice before
+launch; explicit local/no-delegation requests, planning-only work and existing executions
+are not new hcom work. Preserve recorded transport, native session and workflow lock.
+An available MCP or project runtime pin alone is not an explicit Bridge transport choice.
+Missing hcom prerequisites are a diagnostic, never a silent Bridge/local fallback.
 
 For `hcom`, follow [references/hcom-loop.md](references/hcom-loop.md) as coordinator.
 Derive the private state path with the bundled namespace helper and generate the handoff

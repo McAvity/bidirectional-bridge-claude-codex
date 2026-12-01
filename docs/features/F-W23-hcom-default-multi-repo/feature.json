@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "feature_id": "F-W23-hcom-default-multi-repo",
-  "phase": "plan",
+  "phase": "execution",
   "brief": "docs/features/F-W23-hcom-default-multi-repo/brief.md",
   "design": "docs/features/F-W23-hcom-default-multi-repo/design.md",
   "tasks": [
@@ -14,5 +14,6 @@
     "docs/features/README.md"
   ],
   "latest_decision": "docs/features/F-W23-hcom-default-multi-repo/decisions/01.md",
-  "next_action": "Niezależne review planu, następnie autoryzowana implementacja W23-01…03; F-W22 odłożony."
+  "next_action": "W23-01…03 w realizacji; końcowe review i pilot wymagane.",
+  "latest_review": "docs/features/F-W23-hcom-default-multi-repo/reviews/01-plan.md"
 }

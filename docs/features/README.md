@@ -245,27 +245,26 @@ Procedura: `.agents/skills/feature-execute/references/multi-repo.md`. Jej odczyt
 
 ## Wybór wykonania przez hcom
 
-Polecenie `$feature-execute F-X — przez hcom` albo `$feature-flow F-X — przez hcom`
-wybiera transport wykonania, nie inne skille. Koordynator zapisuje w feature.json
-`"execution": {"transport": "hcom"}` i zachowuje wybór przy wznowieniu. Brak pola
-zachowuje dotychczasowy routing. Jawny hcom ma pierwszeństwo przed samą dostępnością
-MCP; aktywnego workstreamu Bridge nie migruje się automatycznie.
+Dla nowego, autoryzowanego wykonania delegowanego domyślny transport to hcom.
+Wystarcza „Zaimplementuj F-X”; jawny wybór MCP Bridge lub pracy lokalnej zachowuje
+pierwszeństwo. Sam zainstalowany MCP/pin runtime nie jest wyborem transportu.
+Koordynator zapisuje `execution.transport` przed uruchomieniem. Kontynuacja zachowuje
+transport, sesję i przypięte instrukcje; stara praca bez pola wymaga rozpoznania historii,
+a nie nowego startu. Planowanie i zakaz delegacji nie uruchamiają wykonawcy.
 
-Nowy tryb: jeden lokalny feature, jedno repo/worktree, jedna sesja Claude, dostawa
-przez commity i ledger. Koordynator sam przygotowuje kontrakt, uruchamia wykonawcę,
-odbiera raport i kieruje poprawki według references/hcom-loop.md skilla feature-execute.
-Stabilny prywatny stan pozwala wznowić odczyt bez ponownej wysyłki. Pytania i decyzje
-pozostają w dokumentach workflow; checklista/Git receipt nie są gwarancją runtime'u.
-Brak pełnego recovery, automatycznego resend i multi-worker. Zgody klienta nadal obowiązują.
+Reguły wyboru: `.agents/skills/feature-execute/references/transport-selection.md`.
+Brak hcom/klienta/readiness daje diagnozę, nigdy cichy fallback. Jeden feature i sesja
+Claude'a mogą obsłużyć parent i mapowane child repo; stan koordynacji pozostaje jeden.
+Przygotowanie, raport i odbiór: `references/hcom-multi-repo.md` skilla feature-execute,
+z wykorzystaniem izolacji i helpera F-W20. Parent clean nie oznacza odebranych child repo.
 
-Najpierw zwykły resolve wybiera instrukcje; transport nie omija workflow.lock ani
-pinu projektu. Zestaw sprzed obsługi hcom wymaga jawnego upgrade/switch, nie odczytu
-latest. W projekcie bez pinu jawna prośba hcom upoważnia do standalone wyboru nowego
-workflow. W projekcie z pinem obowiązują istniejące zasady wyboru/zmiany workflow.
+Wybór transportu nie zastępuje resolvera instrukcji. Dawny workflow/pin i rozpoczęta
+praca nie zmieniają się po instalacji pluginu; użycie nowego wydania wymaga wspieranego
+wyboru/switch. F-W23 nie migruje konfiguracji MCP ani instalacji projektu — to F-W22.
 
 ## Wykonanie przez bridge: koordynator i rundy Claude’a
 
-Gdy wybrano tryb Bridge (brak jawnego hcom), a koordynator (manager w Codexie) ma narzędzia MCP bridge’a `bridge_feature_*`, implementację wykonują rundy Claude Code w jednej sesji przypisanej do featura. Procedura koordynatora jest w `.agents/skills/feature-execute/references/bridge-loop.md`, zasady wykonawcy w sekcji „Bridge round executor” skilla `feature-execute`. Pozostałe zasady tego przewodnika obowiązują bez zmian.
+Gdy jawnie wybrano tryb Bridge lub kontynuujemy jego istniejącą pracę, a koordynator (manager w Codexie) ma narzędzia MCP bridge’a `bridge_feature_*`, implementację wykonują rundy Claude Code w jednej sesji przypisanej do featura. Procedura koordynatora jest w `.agents/skills/feature-execute/references/bridge-loop.md`, zasady wykonawcy w sekcji „Bridge round executor” skilla `feature-execute`. Pozostałe zasady tego przewodnika obowiązują bez zmian.
 
 - Runda to jawny kontrakt: taski, obowiązująca autoryzacja, ustalenia review do poprawy, zakres zapisu, weryfikacja, ścieżka ledgera i pełne SHA bazy. Po `DONE` każda poprawka lub kolejny task to nowa runda w tej samej sesji; task `BLOCKED` wznawia się istniejącym recovery z wiadomością koordynatora, bez zastępczego taska.
 - Wykonawca kończy rundę ledgerem i lokalnym commitem w granicach autoryzacji. Dostawą są te commity: pierwsza linia podsumowania `DELIVERY=local-v1 BASE=… HEAD=… LEDGER=… OUTCOME=… WORKTREE=…` wskazuje pełne SHA bazy z kontraktu i dostarczonego head. Koordynator sprawdza w Git bazę, pochodzenie, zakres zapisu każdego commita, ledger i niecommitowane zmiany (zastane oddzielnie od niedokończonej pracy wykonawcy, która wyklucza `COMPLETE`), po czym recenzuje dokładnie dostarczony SHA, a późniejszy dryf integracji opisuje osobno. Procedura: `.agents/skills/feature-execute/references/local-delivery.md`. ZIP rundy powstaje tylko wtedy, gdy wymaga go jej kontrakt (np. kontrakty wydane pod wcześniejszym runtime'em); wtedy koordynator dodatkowo uruchamia `verify`.

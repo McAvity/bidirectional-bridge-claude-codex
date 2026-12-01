@@ -4,6 +4,10 @@ Status: brief do planowania, 2026-12-01. Użytkownik zlecił połączenie obu te
 w jeden nowy feature. Zlecenie obejmuje opis; nie jest zgodą na implementację,
 uruchomienie modeli, migrację istniejących projektów ani wydanie.
 
+Aktualizacja 2026-12-01: użytkownik zlecił implementację F-W23 teraz;
+[decyzja 01](decisions/01.md) zastępuje powyższy historyczny zakres design-only.
+F-W22 wykonamy później: F-W23 dostarcza routing, F-W22 wykorzysta go w instalacji/migracji.
+
 ## Cel i przebieg użytkownika
 
 Użytkownik definiuje i planuje feature w dowolnym checkoutcie parenta, integruje
