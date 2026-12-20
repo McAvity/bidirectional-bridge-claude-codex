@@ -14,6 +14,6 @@
     "docs/features/README.md"
   ],
   "latest_decision": "docs/features/F-W23-hcom-default-multi-repo/decisions/02.md",
-  "next_action": "Accepted and published as workflow-v1.2.0 (4c22a80), exact-SHA CI PASS. R23-U01 follow-up for planned-feature adoption; F-W22 deferred.",
+  "next_action": "F-W23 accepted/published (1.2.0); R23-U01 resolved/published in workflow1.2.1 with CI PASS and F-004 adoption verified. F-W22 remains deferred.",
   "latest_review": "docs/features/F-W23-hcom-default-multi-repo/reviews/02-implementation.md"
 }

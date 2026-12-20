@@ -33,3 +33,7 @@ Delivery e13d683 accepted with documented limitations; decision02 authorizes int
 ## 2026-12-20 — published
 
 workflow-v1.2.0 distribution4c22a80 published after CI50619102169 SUCCESS (808 JS,396 Python,131 pilot cases; skips recorded in release checkpoint). User acceptance complete. R23-U01 blocks existing planned F-004 adoption without affecting the delivered multi-repo pilot. No live project writes. Next: bounded lock-only migration fix for that case; F-W22 remains deferred.
+
+## 2026-12-20 — R23-U01 resolved
+
+Workflow1.2.1 published (e07600c), full CI50624592947 PASS. Actual F-004 upgraded to generation2 via supported pre-execution helper, verified resolve and original history/no execution state. Local project checkpoint407d9ea. Details: docs/tasks/workflow-1.2.1-release.md.

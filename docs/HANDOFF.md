@@ -1,5 +1,15 @@
 # Current handoff
 
+## Workflow 1.2.1 — published — 2026-12-20
+
+[Release and adoption checkpoint](tasks/workflow-1.2.1-release.md).
+R23-U01 resolved: explicit pre-execution hcom lock upgrade, no fake state/session.
+Implementation1b68c2a, sourcee969aff, distribution/tage07600c, identity067764d6189c.
+Exact-SHA CI50624592947 SUCCESS: JS808 PASS/2skip, Python410 OK/6skip, pilot131 OK/2skip.
+Actual F-004:1.1.6→1.2.1, generation2, history preserved and resolve verified; local
+project commit407d9ea, no project push. Planning/CPU-only/Gate1 preserved. Bridge stays0.8.4.
+Prior release/adoption limitations below are historical; no further upgrade action is pending.
+
 ## Workflow 1.2.0 — published — 2026-12-20
 
 [Release checkpoint](tasks/workflow-1.2.0-release.md). F-W23 accepted by user.

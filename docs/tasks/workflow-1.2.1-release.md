@@ -40,3 +40,30 @@ coordinators must re-resolve and not initialize old helpers during migration.
 Local real-project read-only plan returned PLAN_READY without changing the five
 monitored files. Apply remains pending final package/release validation. Custom state
 elsewhere cannot be discovered automatically; actual namespace evidence is required.
+
+## Delivered and published — 2026-12-20
+
+Implementation1b68c2a; sourcee969aff; distribution/tag e07600c.
+Identity: `sha256:067764d6189c60443c7273aae8c1404d5d9917311dad54aab2dc1a3da0dfcd3f`.
+Coordinator review PASS with the two findings above resolved. Local139 hcom PASS;
+final durability rerun30 migration PASS; final distribution17/17 PASS. Build,
+package equivalence, docs and diff checks PASS.
+
+[Exact-SHA CI50624592947](https://github.com/McAvity/bidirectional-bridge-claude-codex/actions/runs/50624592947)
+SUCCESS: JS808 PASS/2skip, Python410 OK/6skip, pilot131 OK/2skip, observer21 PASS.
+[Experimental release](https://github.com/McAvity/bidirectional-bridge-claude-codex/releases/tag/workflow-v1.2.1)
+published after CI; integration and immutable tag pushed atomically without force.
+
+Actual F-004 adoption: supported pre-execution helper returned UPGRADED from1.1.6,
+generation1→2. Re-resolve verified BOUND_BUNDLE1.2.1-067764d6189c. Original history
+preserved, no private state.json/session/model created. Bridge pin/config unchanged.
+Decision03 and next_action preserve planning, CPU-only constraints and Gate1. Local
+project checkpoint407d9ea under existing coordination task PLAT-006; no project push.
+Two pre-existing project configuration edits remain unchanged. The initial commit
+message used the feature ID and was refused by Yumi; the existing confirmed task
+mapping was then read and used, without bypassing hooks or changing task status.
+
+R23-U01 resolved. No restart needed for this unstarted feature: its coordinator must
+re-resolve and read the selected instructions before continuing. Arbitrary custom
+state locations and concurrent old immutable init helpers remain documented limits.
+No automatic migration of other features, runtime upgrade or model pilot in this patch.
