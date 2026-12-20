@@ -4,7 +4,7 @@
     {
       "mode": "644",
       "path": "claude/.claude-plugin/plugin.json",
-      "sha256": "47ed2056b1a74535f658f8e57ce739eec642c01755e7bde7fe6ba0ff39a25250"
+      "sha256": "b068ac49b2ea7e873d5cb3fcbbc0c57572f78c8cba9efb0dd9853283dbf9eeda"
     },
     {
       "mode": "755",
@@ -84,7 +84,7 @@
     {
       "mode": "644",
       "path": "claude/skills/feature-execute/references/hcom-recovery.md",
-      "sha256": "39eced992532e3d2beb64af09813ec9dab4d7cef559571ec045c58611bf08593"
+      "sha256": "a752e84ed86bc40b0ca76913ba39864c63b722831fe9a6a5d4cce0b007f58988"
     },
     {
       "mode": "644",
@@ -129,7 +129,7 @@
     {
       "mode": "644",
       "path": "claude/skills/feature-execute/scripts/hcom_state.py",
-      "sha256": "bd594ef37efed6134097fbff7f6716e7d2e2df55bc4482e1e10ee9a3312c14f0"
+      "sha256": "2dda6a3d69308674a9a74bcc5435881440386f2437ce49f5d7039cb98f94a0d8"
     },
     {
       "mode": "644",
@@ -139,7 +139,12 @@
     {
       "mode": "644",
       "path": "claude/skills/feature-execute/scripts/hcom_upgrade.py",
-      "sha256": "b5b8d668ec282120c05c220a38619d21bc5842ea2ea88d4d85555622c17c0dda"
+      "sha256": "6168f77c8919c7bba66d01a4ce5ca77f9c72952a55e8878086a0ee6e93e5a313"
+    },
+    {
+      "mode": "644",
+      "path": "claude/skills/feature-execute/scripts/hcom_upgrade_planned.py",
+      "sha256": "2262503a4c34bc401bc5615c2996de1e888da1b9df097f17d2b81e61940ecc2b"
     },
     {
       "mode": "644",
@@ -184,7 +189,7 @@
     {
       "mode": "644",
       "path": "codex/.codex-plugin/plugin.json",
-      "sha256": "2775b29fba48750796494848b02a02f4299809f9dc126a9d5bf32c3b9b4b01cf"
+      "sha256": "e2c44510d5a645416d9c9cec1a53c0b3db4c3899e162c868f9b9444635379947"
     },
     {
       "mode": "755",
@@ -264,7 +269,7 @@
     {
       "mode": "644",
       "path": "codex/skills/feature-execute/references/hcom-recovery.md",
-      "sha256": "39eced992532e3d2beb64af09813ec9dab4d7cef559571ec045c58611bf08593"
+      "sha256": "a752e84ed86bc40b0ca76913ba39864c63b722831fe9a6a5d4cce0b007f58988"
     },
     {
       "mode": "644",
@@ -309,7 +314,7 @@
     {
       "mode": "644",
       "path": "codex/skills/feature-execute/scripts/hcom_state.py",
-      "sha256": "bd594ef37efed6134097fbff7f6716e7d2e2df55bc4482e1e10ee9a3312c14f0"
+      "sha256": "2dda6a3d69308674a9a74bcc5435881440386f2437ce49f5d7039cb98f94a0d8"
     },
     {
       "mode": "644",
@@ -319,7 +324,12 @@
     {
       "mode": "644",
       "path": "codex/skills/feature-execute/scripts/hcom_upgrade.py",
-      "sha256": "b5b8d668ec282120c05c220a38619d21bc5842ea2ea88d4d85555622c17c0dda"
+      "sha256": "6168f77c8919c7bba66d01a4ce5ca77f9c72952a55e8878086a0ee6e93e5a313"
+    },
+    {
+      "mode": "644",
+      "path": "codex/skills/feature-execute/scripts/hcom_upgrade_planned.py",
+      "sha256": "2262503a4c34bc401bc5615c2996de1e888da1b9df097f17d2b81e61940ecc2b"
     },
     {
       "mode": "644",
@@ -363,7 +373,7 @@
     }
   ],
   "format": "feature-workflow.bundle/v1",
-  "identity": "sha256:3011c94bf53c6d481651a50d243d9567b71bbfb8a1e815e774a3d2b8d2442022",
+  "identity": "sha256:067764d6189c60443c7273aae8c1404d5d9917311dad54aab2dc1a3da0dfcd3f",
   "kind": "release",
   "requires": {
     "bridge": {
@@ -401,6 +411,6 @@
       "root": "codex"
     }
   },
-  "version": "1.2.0",
-  "workflow_id": "1.2.0-3011c94bf53c"
+  "version": "1.2.1",
+  "workflow_id": "1.2.1-067764d6189c"
 }

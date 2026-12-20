@@ -367,6 +367,29 @@ def run(args):
     with locked(root):
         if args.command == 'init':
             require(text(args.workflow_identity), 'WORKFLOW_IDENTITY_REQUIRED')
+            planned = root / 'planned-upgrades'
+            require(not planned.is_symlink(), 'PATH_REDIRECTED')
+            if planned.exists():
+                require(planned.is_dir(), 'WORKFLOW_UPGRADE_PENDING')
+                journals = list(planned.iterdir())
+                for journal_path in journals:
+                    require(journal_path.is_file() and not journal_path.is_symlink(),
+                            'WORKFLOW_UPGRADE_PENDING')
+                    journal = read_json(journal_path)
+                    require(journal.get('format') == 'feature-workflow.hcom-planned-upgrade/v1' and
+                            journal.get('status') == 'done' and
+                            journal.get('root') == str(root) and
+                            journal.get('request', {}).get('workspace') == workspace and
+                            journal.get('request', {}).get('feature') == args.feature,
+                            'WORKFLOW_UPGRADE_PENDING')
+                if journals:
+                    selected_path = Path(workspace) / 'docs/features' / args.feature / 'workflow.lock.json'
+                    require(not any(p.is_symlink() for p in
+                                    (selected_path, *selected_path.parents)), 'PATH_REDIRECTED')
+                    selected = read_json(selected_path)
+                    require(selected.get('feature', {}).get('feature_id') == args.feature and
+                            selected.get('workflow', {}).get('identity') == args.workflow_identity,
+                            'WORKFLOW_BINDING_MISMATCH')
             worker_root = absolute(args.worker_root)
             require(Path(worker_root).name == 'claude', 'CLAUDE_VARIANT_REQUIRED')
             require((Path(worker_root) / 'skills/feature-execute/SKILL.md').is_file(), 'WORKER_SKILL_MISSING')

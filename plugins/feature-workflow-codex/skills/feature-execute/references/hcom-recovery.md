@@ -145,3 +145,43 @@ new contracts. Old helpers reject v2 instead of ignoring lifecycle guards. A blo
 receipt still needs resume after migration. Existing client/worker sessions may continue;
 the next round explicitly names the new instructions. Refresh client skill discovery when
 needed, but do not restart a worker merely to reload a workflow bundle.
+
+### Upgrade before execution has started
+
+For an existing feature in `design`, `planning`, `plan-review` or `review`, explicitly selected for
+`execution.transport=hcom`, use `--pre-execution` with the same workspace, feature,
+bundle, expected generation, reason and decision reference above. Omit `--session-file`.
+The default remains a read-only plan; add `--yes` to apply the authorized upgrade.
+This mode updates only `workflow.lock.json`, preserving its history. It publishes the
+verified immutable bundle and writes a separate `planned-upgrades` metadata journal
+under the private namespace, never `state.json`, a session, or a Bridge feature.
+It grants no execution, launch, dispatch, shutdown or product acceptance authority.
+
+The helper refuses any execution ledger/report file under the feature's `execution/`
+tree and any private namespace content except `.lock` and valid planned-upgrade metadata.
+An explicit Bridge reference or any database row for this feature, including a closed
+one or a binding under another feature ID to this lock, also refuses this mode.
+Unrelated historical Bridge features and a project runtime pin remain valid. Missing,
+malformed or unreadable database evidence is not treated as proof of absence when the
+database exists. Stateful features must use the existing stateful migration procedure.
+
+Use the canonical namespace unless this feature deliberately uses a custom `--state`.
+A custom path checks and locks both that path and the canonical namespace, so it cannot
+hide existing canonical execution state. The helper cannot discover arbitrary previously
+used custom namespaces or evidence moved outside the documented locations: supply the
+actual namespace and establish that no other execution namespace was used. Do not select
+a fresh custom path to bypass execution evidence. Managed symlinks and parent traversal
+are refused. Ordinary subsequent initialization still uses the normal hcom initialization
+procedure and authorization; the metadata journal is not execution state.
+
+Apply takes the same namespace locks as hcom initialization and rechecks phase, transport,
+Bridge records, execution absence, feature bytes and generation before mutation. After an
+interruption repeat the exact request with `--yes`; replay accepts only the recorded lock
+snapshots and unchanged feature metadata. Subsequent execution or unrelated drift refuses
+replay instead of overwriting newer work. Keep the metadata journal for recovery evidence.
+
+The new initialization helper refuses pending planned-upgrade metadata and checks the
+current lock identity after completed migrations. Previously published immutable helpers
+cannot acquire this new guard: the coordinator must re-resolve and use the new bundle,
+and must not run an old initialization helper concurrently with migration. Namespace
+locking serializes cooperating writes; it does not retrofit old helper semantics.

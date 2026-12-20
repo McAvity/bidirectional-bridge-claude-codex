@@ -204,6 +204,9 @@ def run(args):
     # A caller-selected workspace anchor may itself be aliased; managed descendants may not.
     workspace = Path(H.absolute(args.workspace))
     H.require(workspace.is_dir(), 'WORKSPACE_MISSING')
+    if getattr(args, 'pre_execution', False):
+        import hcom_upgrade_planned
+        return hcom_upgrade_planned.run(args, workspace)
     root = guarded(Path(args.state) if args.state else H.default_state(str(workspace), args.feature))
     H.require(not H.inside(root, workspace), 'STATE_INSIDE_WORKSPACE')
     guarded(root / '.lock')
@@ -277,6 +280,8 @@ def main():
     for name in ('workspace', 'feature', 'bundle', 'reason', 'decision-ref'):
         parser.add_argument('--' + name, required=True)
     parser.add_argument('--expected-generation', required=True, type=int)
+    parser.add_argument('--pre-execution', action='store_true',
+                        help='upgrade only a planned hcom feature with no execution evidence')
     parser.add_argument('--state')
     parser.add_argument('--session-file', help='optional fresh same-session readiness snapshot; migration itself never resumes or dispatches')
     parser.add_argument('--yes', action='store_true', help='apply the plan; otherwise read only')

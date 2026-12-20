@@ -1,7 +1,7 @@
 {
   "format": "claude-codex-bridge.generated-package/v1",
   "plugin": "feature-workflow",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "generator": "scripts/plugin-packages/generate.mjs",
   "canonical_sources": [
     ".agents/skills/feature-flow",
@@ -18,19 +18,19 @@
     "scripts/workflow-source/workflow-lib.mjs",
     "scripts/workflow-source/release.json"
   ],
-  "source_digest": "d76be26d16110d4753e55aebb8736ab5f3e7a1ee0ba660e3b20f6514a2b9e4a0",
+  "source_digest": "abc03629c58f42c60c94ad286fbb30e0cf78d763d0f1bbf5a0b071114c36449f",
   "files": [
     {
       "path": ".claude-plugin/plugin.json",
-      "sha256": "47ed2056b1a74535f658f8e57ce739eec642c01755e7bde7fe6ba0ff39a25250"
+      "sha256": "b068ac49b2ea7e873d5cb3fcbbc0c57572f78c8cba9efb0dd9853283dbf9eeda"
     },
     {
       "path": "bundle/bundle.json",
-      "sha256": "c2a8cf4bf3cc4f3d15bbd8f3d822be8e54ac3f4e23f66c4dbb7db31a5d91f463"
+      "sha256": "6a7b9a91a95369fc5209ce9f4ad560bef48b54651fbedb3ae750f6c6c935ac1d"
     },
     {
       "path": "bundle/claude/.claude-plugin/plugin.json",
-      "sha256": "47ed2056b1a74535f658f8e57ce739eec642c01755e7bde7fe6ba0ff39a25250"
+      "sha256": "b068ac49b2ea7e873d5cb3fcbbc0c57572f78c8cba9efb0dd9853283dbf9eeda"
     },
     {
       "path": "bundle/claude/scripts/select-source.mjs",
@@ -94,7 +94,7 @@
     },
     {
       "path": "bundle/claude/skills/feature-execute/references/hcom-recovery.md",
-      "sha256": "39eced992532e3d2beb64af09813ec9dab4d7cef559571ec045c58611bf08593"
+      "sha256": "a752e84ed86bc40b0ca76913ba39864c63b722831fe9a6a5d4cce0b007f58988"
     },
     {
       "path": "bundle/claude/skills/feature-execute/references/local-delivery.md",
@@ -130,7 +130,7 @@
     },
     {
       "path": "bundle/claude/skills/feature-execute/scripts/hcom_state.py",
-      "sha256": "bd594ef37efed6134097fbff7f6716e7d2e2df55bc4482e1e10ee9a3312c14f0"
+      "sha256": "2dda6a3d69308674a9a74bcc5435881440386f2437ce49f5d7039cb98f94a0d8"
     },
     {
       "path": "bundle/claude/skills/feature-execute/scripts/hcom_summary.py",
@@ -138,7 +138,11 @@
     },
     {
       "path": "bundle/claude/skills/feature-execute/scripts/hcom_upgrade.py",
-      "sha256": "b5b8d668ec282120c05c220a38619d21bc5842ea2ea88d4d85555622c17c0dda"
+      "sha256": "6168f77c8919c7bba66d01a4ce5ca77f9c72952a55e8878086a0ee6e93e5a313"
+    },
+    {
+      "path": "bundle/claude/skills/feature-execute/scripts/hcom_upgrade_planned.py",
+      "sha256": "2262503a4c34bc401bc5615c2996de1e888da1b9df097f17d2b81e61940ecc2b"
     },
     {
       "path": "bundle/claude/skills/feature-execute/scripts/multi_repo.py",
@@ -174,7 +178,7 @@
     },
     {
       "path": "bundle/codex/.codex-plugin/plugin.json",
-      "sha256": "2775b29fba48750796494848b02a02f4299809f9dc126a9d5bf32c3b9b4b01cf"
+      "sha256": "e2c44510d5a645416d9c9cec1a53c0b3db4c3899e162c868f9b9444635379947"
     },
     {
       "path": "bundle/codex/scripts/select-source.mjs",
@@ -238,7 +242,7 @@
     },
     {
       "path": "bundle/codex/skills/feature-execute/references/hcom-recovery.md",
-      "sha256": "39eced992532e3d2beb64af09813ec9dab4d7cef559571ec045c58611bf08593"
+      "sha256": "a752e84ed86bc40b0ca76913ba39864c63b722831fe9a6a5d4cce0b007f58988"
     },
     {
       "path": "bundle/codex/skills/feature-execute/references/local-delivery.md",
@@ -274,7 +278,7 @@
     },
     {
       "path": "bundle/codex/skills/feature-execute/scripts/hcom_state.py",
-      "sha256": "bd594ef37efed6134097fbff7f6716e7d2e2df55bc4482e1e10ee9a3312c14f0"
+      "sha256": "2dda6a3d69308674a9a74bcc5435881440386f2437ce49f5d7039cb98f94a0d8"
     },
     {
       "path": "bundle/codex/skills/feature-execute/scripts/hcom_summary.py",
@@ -282,7 +286,11 @@
     },
     {
       "path": "bundle/codex/skills/feature-execute/scripts/hcom_upgrade.py",
-      "sha256": "b5b8d668ec282120c05c220a38619d21bc5842ea2ea88d4d85555622c17c0dda"
+      "sha256": "6168f77c8919c7bba66d01a4ce5ca77f9c72952a55e8878086a0ee6e93e5a313"
+    },
+    {
+      "path": "bundle/codex/skills/feature-execute/scripts/hcom_upgrade_planned.py",
+      "sha256": "2262503a4c34bc401bc5615c2996de1e888da1b9df097f17d2b81e61940ecc2b"
     },
     {
       "path": "bundle/codex/skills/feature-execute/scripts/multi_repo.py",
@@ -378,7 +386,7 @@
     },
     {
       "path": "skills/feature-execute/references/hcom-recovery.md",
-      "sha256": "39eced992532e3d2beb64af09813ec9dab4d7cef559571ec045c58611bf08593"
+      "sha256": "a752e84ed86bc40b0ca76913ba39864c63b722831fe9a6a5d4cce0b007f58988"
     },
     {
       "path": "skills/feature-execute/references/local-delivery.md",
@@ -414,7 +422,7 @@
     },
     {
       "path": "skills/feature-execute/scripts/hcom_state.py",
-      "sha256": "bd594ef37efed6134097fbff7f6716e7d2e2df55bc4482e1e10ee9a3312c14f0"
+      "sha256": "2dda6a3d69308674a9a74bcc5435881440386f2437ce49f5d7039cb98f94a0d8"
     },
     {
       "path": "skills/feature-execute/scripts/hcom_summary.py",
@@ -422,7 +430,11 @@
     },
     {
       "path": "skills/feature-execute/scripts/hcom_upgrade.py",
-      "sha256": "b5b8d668ec282120c05c220a38619d21bc5842ea2ea88d4d85555622c17c0dda"
+      "sha256": "6168f77c8919c7bba66d01a4ce5ca77f9c72952a55e8878086a0ee6e93e5a313"
+    },
+    {
+      "path": "skills/feature-execute/scripts/hcom_upgrade_planned.py",
+      "sha256": "2262503a4c34bc401bc5615c2996de1e888da1b9df097f17d2b81e61940ecc2b"
     },
     {
       "path": "skills/feature-execute/scripts/multi_repo.py",
