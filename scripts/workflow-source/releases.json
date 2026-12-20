@@ -40,6 +40,11 @@
       "version": "1.2.0",
       "identity": "sha256:3011c94bf53c6d481651a50d243d9567b71bbfb8a1e815e774a3d2b8d2442022",
       "commit": "215e8b4f70ac9efc50b770d1f6c8eb481536e285"
+    },
+    {
+      "version": "1.2.1",
+      "identity": "sha256:067764d6189c60443c7273aae8c1404d5d9917311dad54aab2dc1a3da0dfcd3f",
+      "commit": "e969aff6b8eec1028b97f028f3326cd76b7bdfb7"
     }
   ]
 }
