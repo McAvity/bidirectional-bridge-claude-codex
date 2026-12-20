@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "feature_id": "F-W23-hcom-default-multi-repo",
-  "phase": "review",
+  "phase": "accepted",
   "brief": "docs/features/F-W23-hcom-default-multi-repo/brief.md",
   "design": "docs/features/F-W23-hcom-default-multi-repo/design.md",
   "tasks": [
@@ -13,7 +13,7 @@
     "AGENTS.md",
     "docs/features/README.md"
   ],
-  "latest_decision": "docs/features/F-W23-hcom-default-multi-repo/decisions/01.md",
-  "next_action": "Odbiór użytkownika lokalnej dostawy F-W23; raport obejmuje ograniczenia hosta/pilota. Bez push/merge/release/migracji.",
+  "latest_decision": "docs/features/F-W23-hcom-default-multi-repo/decisions/02.md",
+  "next_action": "Publish workflow 1.2.0 after exact-distribution CI; explicitly upgrade F-004 preserving history. F-W22 deferred.",
   "latest_review": "docs/features/F-W23-hcom-default-multi-repo/reviews/02-implementation.md"
 }

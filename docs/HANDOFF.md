@@ -1,5 +1,11 @@
 # Current handoff
 
+## F-W23 accepted — publication in progress — 2026-12-20
+
+User accepted delivery e13d683; see features/F-W23-hcom-default-multi-repo/decisions/02.md.
+Workflow 1.2.0 publication and explicit F-004 upgrade authorized; CI pending.
+Bridge stays 0.8.4, F-W22 deferred. Earlier delivery status below is historical.
+
 ## F-W23 — local delivery awaiting user acceptance — 2026-12-01
 
 [Report](features/F-W23-hcom-default-multi-repo/REPORT.md),

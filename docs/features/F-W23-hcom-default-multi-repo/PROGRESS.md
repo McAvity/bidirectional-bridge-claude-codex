@@ -25,3 +25,7 @@ summary obok. Zachować cały katalog do odbioru; żadnych raw danych w Git.
 Runtime0.8.4 i piny niezmienione, workflow candidate1.2.0-3011c94bf53c niepublikowany.
 Brak nowych otwartych findingów produktu. R23-V02 host test limitation pozostaje;
 pełnego zestawu instalatora nie nazywać PASS. Bez dodatkowych rund/review/release.
+
+## 2026-12-20 — user acceptance
+
+Delivery e13d683 accepted with documented limitations; decision02 authorizes integration, publication and explicit F-004 upgrade. Exact-distribution CI pending.
