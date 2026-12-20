@@ -29,3 +29,7 @@ pełnego zestawu instalatora nie nazywać PASS. Bez dodatkowych rund/review/rele
 ## 2026-12-20 — user acceptance
 
 Delivery e13d683 accepted with documented limitations; decision02 authorizes integration, publication and explicit F-004 upgrade. Exact-distribution CI pending.
+
+## 2026-12-20 — published
+
+workflow-v1.2.0 distribution4c22a80 published after CI50619102169 SUCCESS (808 JS,396 Python,131 pilot cases; skips recorded in release checkpoint). User acceptance complete. R23-U01 blocks existing planned F-004 adoption without affecting the delivered multi-repo pilot. No live project writes. Next: bounded lock-only migration fix for that case; F-W22 remains deferred.

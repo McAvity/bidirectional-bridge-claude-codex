@@ -28,3 +28,26 @@ its normal project/Bridge checks. Never create state merely to bypass migration 
 Resolve again before any new round. No Bridge upgrade is needed for this workflow.
 
 Publication and affected F-004 adoption results will be appended after verification.
+
+## Adoption finding — R23-U01
+
+The affected F-004 is planned, has a generation-1 workflow 1.1.6 lock and explicit
+hcom transport, but no private hcom state and no matching Bridge feature record.
+The project has a serving Bridge 0.8.4 pin. Both supported migration paths refuse
+without writing: workflow switch returns SWITCH_REQUIRES_BRIDGE; hcom_upgrade
+returns UPGRADE_SOURCE_MISSING. No project lock/config/database was modified.
+
+This pre-execution adoption case needs a bounded follow-up in the workflow migration
+helper. Do not initialize a fake execution, remove the project pin, hand-edit the lock
+or claim the upgrade succeeded. New features and upgrades of existing hcom state are
+the delivered paths. The original feature's execution gate and CPU-only requirements
+remain with its coordinator; publishing this workflow does not approve product work.
+
+## Publication complete — 2026-12-20
+
+Distribution/tag: `4c22a800fe7fbdbf3bb6f7d6ed8581b788b0b865`.
+[Exact-SHA CI](https://github.com/McAvity/bidirectional-bridge-claude-codex/actions/runs/50619102169): SUCCESS. JS 808 PASS / 2 skipped; Python 396 cases OK / 6 skipped; pilot tooling 131 cases OK / 2 skipped; protected Linux observer 21 PASS; build/packages/docs PASS.
+
+[Experimental release](https://github.com/McAvity/bidirectional-bridge-claude-codex/releases/tag/workflow-v1.2.0) published, immutable annotated tag pushed. Source/bundle identity unchanged. Integration branch advanced without force. Local host limitations remain historical evidence, superseded for distribution regression by CI above.
+
+F-004 adoption did not apply: R23-U01 remains open. Project changes that existed before this work were preserved. No worker/model launched, no project pin/lock or user plugin cache changed. Bridge runtime remains 0.8.4.

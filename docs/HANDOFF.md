@@ -1,10 +1,15 @@
 # Current handoff
 
-## F-W23 accepted — publication in progress — 2026-12-20
+## Workflow 1.2.0 — published — 2026-12-20
 
-User accepted delivery e13d683; see features/F-W23-hcom-default-multi-repo/decisions/02.md.
-Workflow 1.2.0 publication and explicit F-004 upgrade authorized; CI pending.
-Bridge stays 0.8.4, F-W22 deferred. Earlier delivery status below is historical.
+[Release checkpoint](tasks/workflow-1.2.0-release.md). F-W23 accepted by user.
+Source215e8b4, distribution/tag4c22a80, identity3011c94bf53c. Exact-SHA CI50619102169
+SUCCESS: JS808 PASS/2skip, Python396 OK/6skip, pilot131 OK/2skip, observer21 PASS.
+Both workflow packages published; Bridge runtime stays0.8.4. No automatic migrations.
+F-004 is still on1.1.6: R23-U01 blocks planned hcom lock-only upgrade under a Bridge
+project pin without execution state. No live project changes. Next: bounded migration
+fix; do not hand-edit locks or initialize fake state. F-W22 remains deferred.
+Earlier local-delivery statuses below are historical.
 
 ## F-W23 — local delivery awaiting user acceptance — 2026-12-01
 
